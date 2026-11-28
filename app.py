@@ -363,6 +363,17 @@ def build_real_mode_layout():
                             className="kpi-value")
                 ]), className="reading-card"),
             ], className="reading-stack mb-4"),
+            dbc.Card([
+                dbc.CardBody([
+                    html.H6("Motor State", className="card-title"),
+                    html.Img(id="motor-croquis-image",
+                             src="/assets/motor_stopped.svg",
+                             alt="Motor stopped",
+                             className="motor-croquis-img"),
+                    html.Div(id="motor-croquis-label", children="STOPPED",
+                             className="motor-state-pill stop")
+                ])
+            ], className="motor-card"),
         ], id="real-pane-overview", style=shown),
 
         html.Div([
@@ -898,6 +909,23 @@ def update_real_kpis(pathname, n):
             status_class,
             freshness_hint,
             freshness_class)
+
+
+@callback(
+    [Output("motor-croquis-image", "src"),
+     Output("motor-croquis-image", "alt"),
+     Output("motor-croquis-label", "children"),
+     Output("motor-croquis-label", "className")],
+    Input("kpi-state", "children"),
+    prevent_initial_call=False,
+)
+def update_motor_croquis(state):
+    """Swap the motor sketch; RUNNING animates, IDLE returns to the still one."""
+    running = str(state).strip().upper() == "RUNNING"
+    return ("/assets/motor_running.svg" if running else "/assets/motor_stopped.svg",
+            "Motor running" if running else "Motor stopped",
+            "RUNNING" if running else "STOPPED",
+            "motor-state-pill run" if running else "motor-state-pill stop")
 
 
 @callback(

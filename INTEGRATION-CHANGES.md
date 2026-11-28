@@ -380,3 +380,29 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Dash check: buttons present in the Real layout, enabled with live telemetry, disabled in `?view=readonly`; read-only callback raised `PreventUpdate` without publishing. Browser `/real` had no console errors.
 - Dashboard process restarted on port 8050 after the change.
 - Both sketches must be re-uploaded by the user before hardware RUN/STOP works.
+
+---
+
+## 14) Motor croquis on the Overview tab (2026-11-28)
+
+### Request
+- Add a sketch of the motor to the Overview page that changes while the motor runs and returns to its original state when stopped. The user asked for a more realistic version than the first draft, with **no Arabic text in the graphic** and **no `IDLE` word on the stopped state**.
+
+### Design
+- Two SVG assets under `assets/`: `motor_stopped.svg` and `motor_running.svg`.
+- Realistic croquis: cylindrical body with cooling fins, front face with `M`, end bell with bolts, output shaft, four-blade fan, terminal box with two wires, mounting base with bolt holes and a ground shadow.
+- `motor_running.svg` adds a teal glow filter, SMIL rotation of the fan, pulsing motion arcs and an animated dashed line on the red wire to suggest current flow. `motor_stopped.svg` is the same geometry in neutral slate with no animation.
+- All visible text inside the graphics is English-only (`M`, accessibility titles). The stopped label is `STOPPED`; no `IDLE` text is drawn.
+
+### Platform
+- `app.py`: Overview has a `Motor State` card holding `html.Img(id="motor-croquis-image")` and `html.Div(id="motor-croquis-label")`.
+- New `update_motor_croquis()` callback watches `kpi-state` and swaps `src`, `alt`, label text and pill class between stopped/running. Any state other than `RUNNING` returns to the stopped drawing, so a stale or fault value never leaves the animation running.
+- `assets/custom.css`: `.motor-card`, `.motor-croquis-img`, `.motor-state-pill` styles (slate/teal palette, centered SVG, rounded status pill).
+- No firmware, MQTT topic or SQLite column change: the croquis uses the `status` value already published in section 13.
+
+### Verification
+- `py_compile` on `app.py`: OK.
+- Callback unit check: `IDLE` → `motor_stopped.svg` / `STOPPED` / `motor-state-pill stop`; `RUNNING` → `motor_running.svg` / `RUNNING` / `motor-state-pill run`; `FAULT` → stopped drawing.
+- SVG assets contain no Arabic characters and no `IDLE`/`idle` text; running asset contains `animateTransform` and `stroke-dashoffset`.
+- Browser on `/real`: `/assets/motor_running.svg` returned HTTP 200, image loaded (`naturalWidth=245`) and live `STATE=RUNNING` selected the running SVG with `RUNNING` pill; no console errors.
+- Dashboard restarted on port 8050 after the change.

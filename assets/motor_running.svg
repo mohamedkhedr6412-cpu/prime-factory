@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Motor running">
+  <title>Motor running</title>
+  <defs>
+    <linearGradient id="runMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="0.48" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="runShaft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#064e3b"/>
+    </linearGradient>
+    <filter id="runGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="165" cy="190" rx="130" ry="9" fill="#062e2b"/>
+  <rect x="45" y="172" width="215" height="16" rx="5" fill="#0f766e" opacity="0.55"/>
+  <circle cx="70" cy="180" r="4" fill="#0f172a"/>
+  <circle cx="235" cy="180" r="4" fill="#0f172a"/>
+
+  <rect x="108" y="24" width="82" height="30" rx="5" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+  <circle cx="128" cy="39" r="5" fill="#ef4444"/>
+  <circle cx="170" cy="39" r="5" fill="#1e293b" stroke="#5eead4" stroke-width="2"/>
+  <path d="M128 44 C128 58 104 58 104 76" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+  <path d="M170 44 C170 62 196 62 196 80" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+
+  <rect x="48" y="62" width="190" height="104" rx="30"
+        fill="url(#runMetal)" stroke="#2dd4bf" stroke-width="2.5" filter="url(#runGlow)"/>
+  <g stroke="#5eead4" opacity="0.55" stroke-width="2">
+    <path d="M96 68 V160"/><path d="M118 66 V162"/><path d="M140 66 V162"/>
+    <path d="M162 66 V162"/><path d="M184 67 V161"/><path d="M206 70 V158"/>
+  </g>
+
+  <ellipse cx="72" cy="114" rx="27" ry="51" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+  <ellipse cx="72" cy="114" rx="17" ry="36" fill="none" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="72" y="124" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="26" font-weight="700" fill="#ecfeff">M</text>
+
+  <ellipse cx="236" cy="114" rx="17" ry="49" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+  <circle cx="236" cy="80" r="3" fill="#0f172a"/>
+  <circle cx="236" cy="148" r="3" fill="#0f172a"/>
+
+  <rect x="250" y="108" width="46" height="12" rx="6" fill="url(#runShaft)"/>
+
+  <g fill="#99f6e4">
+    <animateTransform attributeName="transform" type="rotate"
+                      from="0 304 114" to="360 304 114"
+                      dur="1.05s" repeatCount="indefinite"/>
+    <ellipse cx="304" cy="96" rx="7" ry="17"/>
+    <ellipse cx="304" cy="132" rx="7" ry="17"/>
+    <ellipse cx="288" cy="98" rx="17" ry="7"/>
+    <ellipse cx="320" cy="130" rx="17" ry="7"/>
+  </g>
+  <circle cx="304" cy="114" r="9" fill="#2dd4bf"/>
+  <circle cx="304" cy="114" r="3" fill="#0f172a"/>
+
+  <g stroke="#5eead4" stroke-width="3" fill="none">
+    <animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.05s" repeatCount="indefinite"/>
+    <path d="M324 88 A34 34 0 0 1 324 140"/>
+    <path d="M334 78 A48 48 0 0 1 334 150"/>
+  </g>
+
+  <g stroke="#fca5a5" stroke-width="3" stroke-dasharray="7 9" fill="none">
+    <animate attributeName="stroke-dashoffset" from="0" to="-32" dur="0.8s" repeatCount="indefinite"/>
+    <path d="M128 44 C128 58 104 58 104 76"/>
+  </g>
+</svg>

@@ -163,6 +163,7 @@ For speed control, re-upload both modified sketches. Keep the existing Arduino T
 - Subscribes to `prime-factory/data` (QoS 1, retain=false) and `prime-factory/status` (retained + LWT)
 - Publishes speed commands to `prime-factory/control` (QoS 1, retained): `MODE:L|R,SPD:0..100`, with LOCAL/REMOTE selector, presets and custom value
 - Run/Stop buttons publish `MODE:<current>,SPD:<last>,RUN:1|0`; the hardware button remains active and telemetry `RUN:0|1` drives the `status:RUNNING|IDLE` KPI
+- Overview has a **Motor State** SVG croquis (cooling fins, end bell, shaft, 4-blade fan, terminal box, base). It shows the static `motor_stopped.svg` / `STOPPED` for idle and switches to the animated `motor_running.svg` / `RUNNING` (spinning fan, motion arcs, current-flow hint) from the same `STATE` value. Graphics contain English-only labels; no firmware change was needed.
 - KPI cards show the newest reading every 1 second; the hint says `Live data • just now` or how many seconds ago the last packet arrived
 - Live charts (Current & Voltage, Vibration & Temperature) — last 60 seconds of fresh (≤5 s old) readings only
 - MES/EMS/PdM metrics calculated dynamically from live data (RPM/units-based values remain placeholders)
