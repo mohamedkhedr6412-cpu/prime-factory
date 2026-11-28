@@ -296,10 +296,11 @@ Project-coding/                    # خارج GitHub اختيارياً
 <h3>6.9 تشغيل/إيقاف الموتور من المنصة (2026-11-28)</h3>
 <ul>
   <li>بطاقة Speed Control أصبحت تحتوي زري <strong>▶ Run</strong> و<strong>■ Stop</strong> بجانب سطر حالة الموتور وسطر نتيجة الأمر.</li>
-  <li>الأمر يُرسل على <code class='ltr'>prime-factory/control</code> بالصيغة <code class='ltr'>MODE:&lt;current&gt;,SPD:&lt;last&gt;,RUN:1|0</code> مع QoS 1 و retain=true.</li>
-  <li>ESP يمرّر <code>RUN</code> إلى Arduino على Serial2، فيطبّقه Arduino بنفس منطق زر الهاردوير (<code>motorRunning</code> + <code>applyOutputState()</code>).</li>
+  <li>الأمر يُرسل على <code class='ltr'>prime-factory/control</code> بالصيغة <code class='ltr'>MODE:R,SPD:&lt;last&gt;,RUN:1|0</code> مع QoS 1 و retain=true، وفي وضع REMOTE فقط.</li>
+  <li>ESP يمرّر <code>RUN</code> إلى Arduino على Serial2، فيطبّقه Arduino بنفس منطق زر الهاردوير (<code>motorRunning</code> + <code>applyOutputState()</code>) في REMOTE فقط؛ وفي LOCAL يتجاهل Arduino الرمز.</li>
   <li>Telemetry تعيد <code>RUN:0|1</code>، وESP ينشر <code>status:RUNNING|IDLE</code>، فيظهر في بطاقة STATE وعمود <code>status</code> في SQLite.</li>
-  <li>الأزرار تعمل في LOCAL وREMOTE، وتُعطّل في الرابط <code class='ltr'>?view=readonly</code> مع رفض الأمر في السيرفر.</li>
+  <li>أزرار المنصة تعمل في <strong>REMOTE فقط</strong> وتُعطّل في LOCAL مع رسالة «Switch to REMOTE to use Run/Stop». زر الهاردوير يعمل في كلا الوضعين.</li>
+  <li>تُعطّل الأزرار أيضاً في الرابط <code class='ltr'>?view=readonly</code> مع رفض الأمر في السيرفر.</li>
   <li>إعادة تأكيد REMOTE كل 5 ثوانٍ تُرسل السرعة فقط بدون RUN، حتى يظل زر الهاردوير هو المرجع الأخير لحالة التشغيل.</li>
 </ul>
 
@@ -396,7 +397,7 @@ Invoke-WebRequest http://127.0.0.1:8050/real -UseBasicParsing</pre>
   <li>المنصة: HTTP 200 على <code>/real</code> والمنفذ 8050 يستمع على 0.0.0.0.</li>
   <li>الرابط العام: HTTP 200، شارة ONLINE، <code>Live data • just now</code>، جهد 11.3V.</li>
   <li>قراءة فقط: تبويب التحكم مخفي، كل الأزرار disabled، لا أخطاء كونسول.</li>
-  <li>فحص RUN/STOP: أوامر <code>RUN:1</code>/<code>RUN:0</code> صحيحة، الحالة من Telemetry تُقرأ RUNNING/IDLE، والقراءة فقط تمنع الإرسال.</li>
+  <li>فحص RUN/STOP: أوامر <code>RUN:1</code>/<code>RUN:0</code> صحيحة في REMOTE، الحالة من Telemetry تُقرأ RUNNING/IDLE، والزر في LOCAL معطّل والقراءة فقط تمنع الإرسال.</li>
   <li>كروكى الموتور: ملفان SVG بلا نصوص عربية، الوصول إليهما HTTP 200، والتبديل STOPPED/RUNNING مختبر من قيمة STATE.</li>
   <li>المستودع نظيف بعد الرفع؛ راجع سجل الـ commits في قسم 6.7.</li>
 </ul>

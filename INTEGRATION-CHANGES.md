@@ -360,16 +360,16 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 ## 13) Dashboard RUN/STOP mirroring the hardware button (2026-11-28)
 
 ### Request
-- Add a platform action to start and stop the motor with exactly the same effect as the hardware button, while the hardware button keeps working.
+- Add a platform action to start and stop the motor with exactly the same effect as the hardware button, while the hardware button keeps working. Later refinement (same day): dashboard RUN/STOP is **REMOTE-only**; the hardware button keeps working in **both** LOCAL and REMOTE.
 
 ### Firmware
-- `Project-main.ino` (Arduino): `applyControlCommand()` now recognises an optional trailing `RUN:0|1` in the control line and sets `motorRunning` exactly as `handleButton()` does before calling `applyOutputState()`. Telemetry appends `,RUN:<0|1>` so the platform sees the real relay state. OLED shows `RUN`/`STP` next to the mode.
+- `Project-main.ino` (Arduino): `applyControlCommand()` now recognises an optional trailing `RUN:0|1` in the control line and sets `motorRunning` exactly as `handleButton()` does before calling `applyOutputState()`. The RUN token is applied **only when `controlMode == MODE_REMOTE`** — in LOCAL it is ignored, so the physical button remains the only start/stop authority. Telemetry appends `,RUN:<0|1>` so the platform sees the real relay state. OLED shows `RUN`/`STP` next to the mode.
 - `project-auxiliary.ino` (ESP): `forwardControlCommand(mode, speed, runState=-1)` forwards RUN to `Serial2` only when the MQTT command contains it; `onMqttMessage()` parses the token. `parseTelemetry()` reads `RUN` and mirrors the relay state. `publishTelemetry()` emits `"status":"RUNNING"` or `"IDLE"` instead of the fixed `IDLE`. Serial Monitor gained a `MOTOR` column.
 - The 5 s REMOTE re-confirm still calls `forwardControlCommand()` with the default `-1`, so it never rewrites RUN and never overwrites a later hardware button press.
 
 ### Platform
 - `backend/mqtt_subscriber.py`: `publish_control(mode, speed, run=None)` optionally appends `,RUN:0|1` to the retained QoS 1 command. `handle_payload()` acknowledges `status:RUNNING|IDLE` into `get_control_state()["running"]`. Old commands without RUN are unchanged.
-- `app.py`: Speed Control card has **▶ Run** and **■ Stop** buttons, a motor-state line and a command status line. Buttons are enabled only when MQTT is connected and telemetry exists; `?view=readonly` disables them and the callback rejects the command server-side. `speed-actual-state` now also shows the RUNNING/IDLE state, and `kpi-state` shows it through the existing `status` mapping.
+- `app.py`: Speed Control card has **▶ Run** and **■ Stop** buttons, a motor-state line and a command status line. Buttons are enabled only in **REMOTE** mode when MQTT is connected and telemetry exists; in LOCAL they show `Switch to REMOTE to use Run/Stop`. `?view=readonly` disables them and the callback rejects the command server-side. `send_motor_command()` also checks `speed-mode` and `get_control_state()["mode"]` so a stale selector cannot send a LOCAL command. `speed-actual-state` now also shows the RUNNING/IDLE state, and `kpi-state` shows it through the existing `status` mapping.
 - No schema change: SQLite keeps using the existing `status` column.
 
 ### Verification
@@ -377,7 +377,7 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - ESP32-S3 compile: OK (`ESP_COMPILE_EXIT=0`).
 - Python `py_compile` on `app.py` and `backend/mqtt_subscriber.py`: OK.
 - Unit check: telemetry `status:RUNNING` → `control_running=True`; `status:IDLE` → `False`; `publish_control(..., 1)` → `MODE:R,SPD:80,RUN:1`; `publish_control(..., "stop")` → `MODE:L,SPD:0,RUN:0`; no-RUN call keeps the old payload.
-- Dash check: buttons present in the Real layout, enabled with live telemetry, disabled in `?view=readonly`; read-only callback raised `PreventUpdate` without publishing. Browser `/real` had no console errors.
+- Dash check: buttons present in the Real layout, enabled in REMOTE with live telemetry, disabled in LOCAL and in `?view=readonly`; LOCAL and read-only callbacks raised `PreventUpdate` / refused without publishing. Browser `/real` in LOCAL showed `Switch to REMOTE to use Run/Stop` with both buttons disabled and no console errors.
 - Dashboard process restarted on port 8050 after the change.
 - Both sketches must be re-uploaded by the user before hardware RUN/STOP works.
 

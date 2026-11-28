@@ -470,7 +470,7 @@ def build_real_mode_layout():
                                 dbc.Col([
                                     dbc.Label("\u00a0", size="sm"),
                                     html.Div(id="motor-command-status",
-                                             children="Run/Stop works in LOCAL or REMOTE — same as the hardware button.",
+                                             children="Run/Stop requires REMOTE mode — hardware button works in both.",
                                              className="small text-muted mt-1")
                                 ], width=6),
                             ], className="mt-2 align-items-end"),
@@ -986,9 +986,13 @@ def update_speed_control_ui(mode, n, pathname, search):
         actual = (f"Hardware: {latest.control_mode} • "
                   f"{latest.speed_pct:.0f}% • {motor_state}")
 
-    motor_disabled = not (mqtt_subscriber.is_connected and latest is not None)
+    # Dashboard RUN/STOP is REMOTE-only; the physical button stays local-safe.
+    motor_disabled = not (remote and mqtt_subscriber.is_connected
+                          and latest is not None)
+    motor_hint = (f"Motor: {motor_state}" if remote else
+                  "Switch to REMOTE to use Run/Stop")
     return ([not remote] * 6 + [actual] +
-            [motor_disabled, motor_disabled, f"Motor: {motor_state}"])
+            [motor_disabled, motor_disabled, motor_hint])
 
 
 @callback(
@@ -1036,12 +1040,13 @@ def send_speed_command(mode, n_apply, n100, n80, n50, n0,
     Output("motor-command-status", "children"),
     Input("btn-motor-run", "n_clicks"),
     Input("btn-motor-stop", "n_clicks"),
+    State("speed-mode", "value"),
     State("url", "pathname"),
     State("url", "search"),
     prevent_initial_call=True,
 )
-def send_motor_command(n_run, n_stop, pathname, search):
-    """Send RUN/STOP in the retained command; read-only viewers never command."""
+def send_motor_command(n_run, n_stop, selected_mode, pathname, search):
+    """Send RUN/STOP only in REMOTE; read-only viewers never command."""
     if pathname != "/real" or is_read_only(search):
         raise PreventUpdate
 
@@ -1049,14 +1054,17 @@ def send_motor_command(n_run, n_stop, pathname, search):
     if trigger not in ("btn-motor-run", "btn-motor-stop"):
         raise PreventUpdate
     run = 1 if trigger == "btn-motor-run" else 0
+    label = "RUN" if run else "STOP"
 
     state = mqtt_subscriber.get_control_state()
+    if selected_mode != "REMOTE" or state["mode"] != "REMOTE":
+        return "Switch to REMOTE first — the hardware button still works in LOCAL"
+
     ok = mqtt_subscriber.publish_control(state["mode"], state["speed_pct"],
                                          run)
-    label = "RUN" if run else "STOP"
     if not ok:
         return f"MQTT offline — could not send {label}"
-    return f"Sent: {label} — hardware button remains active"
+    return f"Sent: {label} (REMOTE) — hardware button remains active"
 
 
 @callback(
