@@ -395,9 +395,9 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - All visible text inside the graphics is English-only (`M`, accessibility titles). The stopped label is `STOPPED`; no `IDLE` text is drawn.
 
 ### Platform
-- `app.py`: Overview has a `Motor State` card holding `html.Img(id="motor-croquis-image")` and `html.Div(id="motor-croquis-label")`.
+- `app.py`: Overview uses a two-column `dbc.Row`: the six KPI cards stay stacked on the left (width 7), and the `Motor State` card with `html.Img(id="motor-croquis-image")` plus `html.Div(id="motor-croquis-label")` sits on the right (width 5).
 - New `update_motor_croquis()` callback watches `kpi-state` and swaps `src`, `alt`, label text and pill class between stopped/running. Any state other than `RUNNING` returns to the stopped drawing, so a stale or fault value never leaves the animation running.
-- `assets/custom.css`: `.motor-card`, `.motor-croquis-img`, `.motor-state-pill` styles (slate/teal palette, centered SVG, rounded status pill).
+- `assets/custom.css`: `.motor-card`, `.motor-croquis-img`, `.motor-state-pill` styles (slate/teal palette, centered SVG, rounded status pill). SVG `max-width` reduced from 360 px to 210 px so it fits beside the readings.
 - No firmware, MQTT topic or SQLite column change: the croquis uses the `status` value already published in section 13.
 
 ### Verification
@@ -405,4 +405,5 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Callback unit check: `IDLE` → `motor_stopped.svg` / `STOPPED` / `motor-state-pill stop`; `RUNNING` → `motor_running.svg` / `RUNNING` / `motor-state-pill run`; `FAULT` → stopped drawing.
 - SVG assets contain no Arabic characters and no `IDLE`/`idle` text; running asset contains `animateTransform` and `stroke-dashoffset`.
 - Browser on `/real`: `/assets/motor_running.svg` returned HTTP 200, image loaded (`naturalWidth=245`) and live `STATE=RUNNING` selected the running SVG with `RUNNING` pill; no console errors.
+- After the layout change: image rendered 210 px wide in the right column (`imgLeft=617` vs `kpiRight=505`), so it sits beside the readings; `STOPPED` state shown with no console errors.
 - Dashboard restarted on port 8050 after the change.

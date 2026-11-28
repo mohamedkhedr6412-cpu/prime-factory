@@ -330,50 +330,57 @@ def build_real_mode_layout():
         ),
 
         html.Div([
-            # KPI Cards — vertically stacked readings
-            html.Div([
-                dbc.Card(dbc.CardBody([
-                    html.H6("State", className="card-title"),
-                    html.H3(id="kpi-state", children="IDLE",
-                            className="kpi-value")
-                ]), className="reading-card"),
-                dbc.Card(dbc.CardBody([
-                    html.H6("Speed (%)", className="card-title"),
-                    html.H3(id="kpi-rpm", children="0",
-                            className="kpi-value")
-                ]), className="reading-card"),
-                dbc.Card(dbc.CardBody([
-                    html.H6("Current (A)", className="card-title"),
-                    html.H3(id="kpi-current", children="0.00",
-                            className="kpi-value")
-                ]), className="reading-card"),
-                dbc.Card(dbc.CardBody([
-                    html.H6("Voltage (V)", className="card-title"),
-                    html.H3(id="kpi-voltage", children="0.0",
-                            className="kpi-value")
-                ]), className="reading-card"),
-                dbc.Card(dbc.CardBody([
-                    html.H6("Vibration (m/s²)", className="card-title"),
-                    html.H3(id="kpi-vib", children="0.000",
-                            className="kpi-value")
-                ]), className="reading-card"),
-                dbc.Card(dbc.CardBody([
-                    html.H6("Temperature (°C)", className="card-title"),
-                    html.H3(id="kpi-temp", children="0.0",
-                            className="kpi-value")
-                ]), className="reading-card"),
-            ], className="reading-stack mb-4"),
-            dbc.Card([
-                dbc.CardBody([
-                    html.H6("Motor State", className="card-title"),
-                    html.Img(id="motor-croquis-image",
-                             src="/assets/motor_stopped.svg",
-                             alt="Motor stopped",
-                             className="motor-croquis-img"),
-                    html.Div(id="motor-croquis-label", children="STOPPED",
-                             className="motor-state-pill stop")
-                ])
-            ], className="motor-card"),
+            dbc.Row([
+                dbc.Col([
+                    # KPI Cards — vertically stacked readings
+                    html.Div([
+                        dbc.Card(dbc.CardBody([
+                            html.H6("State", className="card-title"),
+                            html.H3(id="kpi-state", children="IDLE",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                        dbc.Card(dbc.CardBody([
+                            html.H6("Speed (%)", className="card-title"),
+                            html.H3(id="kpi-rpm", children="0",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                        dbc.Card(dbc.CardBody([
+                            html.H6("Current (A)", className="card-title"),
+                            html.H3(id="kpi-current", children="0.00",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                        dbc.Card(dbc.CardBody([
+                            html.H6("Voltage (V)", className="card-title"),
+                            html.H3(id="kpi-voltage", children="0.0",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                        dbc.Card(dbc.CardBody([
+                            html.H6("Vibration (m/s²)", className="card-title"),
+                            html.H3(id="kpi-vib", children="0.000",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                        dbc.Card(dbc.CardBody([
+                            html.H6("Temperature (°C)", className="card-title"),
+                            html.H3(id="kpi-temp", children="0.0",
+                                    className="kpi-value")
+                        ]), className="reading-card"),
+                    ], className="reading-stack"),
+                ], width=7),
+                dbc.Col([
+                    dbc.Card([
+                        dbc.CardBody([
+                            html.H6("Motor State", className="card-title"),
+                            html.Img(id="motor-croquis-image",
+                                     src="/assets/motor_stopped.svg",
+                                     alt="Motor stopped",
+                                     className="motor-croquis-img"),
+                            html.Div(id="motor-croquis-label",
+                                     children="STOPPED",
+                                     className="motor-state-pill stop")
+                        ])
+                    ], className="motor-card h-100"),
+                ], width=5),
+            ], className="align-items-start mb-4"),
         ], id="real-pane-overview", style=shown),
 
         html.Div([
