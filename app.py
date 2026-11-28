@@ -431,6 +431,31 @@ def build_real_mode_layout():
                                              className="small text-muted mt-1")
                                 ], width=8),
                             ], className="mt-2 align-items-end"),
+                            dbc.Row([
+                                dbc.Col([
+                                    dbc.Label("\u00a0", size="sm"),
+                                    dbc.ButtonGroup([
+                                        dbc.Button("▶ Run", id="btn-motor-run",
+                                                   color="success", size="sm",
+                                                   disabled=True),
+                                        dbc.Button("■ Stop", id="btn-motor-stop",
+                                                   color="danger", size="sm",
+                                                   disabled=True),
+                                    ])
+                                ], width=2),
+                                dbc.Col([
+                                    dbc.Label("\u00a0", size="sm"),
+                                    html.Div(id="motor-actual-state",
+                                             children="Motor: waiting for telemetry",
+                                             className="small text-muted mt-1")
+                                ], width=4),
+                                dbc.Col([
+                                    dbc.Label("\u00a0", size="sm"),
+                                    html.Div(id="motor-command-status",
+                                             children="Run/Stop works in LOCAL or REMOTE — same as the hardware button.",
+                                             className="small text-muted mt-1")
+                                ], width=6),
+                            ], className="mt-2 align-items-end"),
                         ])
                     ], className="mt-2")
                 ], width=12)
@@ -897,7 +922,10 @@ def sync_speed_mode_from_hardware(pathname):
      Output("speed-preset-0", "disabled"),
      Output("speed-custom", "disabled"),
      Output("btn-speed-apply", "disabled"),
-     Output("speed-actual-state", "children")],
+     Output("speed-actual-state", "children"),
+     Output("btn-motor-run", "disabled"),
+     Output("btn-motor-stop", "disabled"),
+     Output("motor-actual-state", "children")],
     Input("speed-mode", "value"),
     Input("interval-real", "n_intervals"),
     Input("url", "pathname"),
@@ -911,15 +939,21 @@ def update_speed_control_ui(mode, n, pathname, search):
     read_only = is_read_only(search)
     latest = mqtt_subscriber.get_latest()
     if read_only:
-        return [True] * 6 + ["🔒 Read-only view — monitoring only"]
+        return ([True] * 6 + ["🔒 Read-only view — monitoring only"] +
+                [True, True, "🔒 Motor control disabled in read-only view"])
 
     remote = mode == "REMOTE"
     if latest is None:
         actual = "Hardware: waiting for telemetry"
+        motor_state = "waiting for telemetry"
     else:
+        motor_state = "RUNNING" if latest.state == "RUNNING" else "IDLE"
         actual = (f"Hardware: {latest.control_mode} • "
-                  f"{latest.speed_pct:.0f}%")
-    return [not remote] * 6 + [actual]
+                  f"{latest.speed_pct:.0f}% • {motor_state}")
+
+    motor_disabled = not (mqtt_subscriber.is_connected and latest is not None)
+    return ([not remote] * 6 + [actual] +
+            [motor_disabled, motor_disabled, f"Motor: {motor_state}"])
 
 
 @callback(
@@ -961,6 +995,33 @@ def send_speed_command(mode, n_apply, n100, n80, n50, n0,
     if not ok:
         return f"MQTT offline — could not send {mode} • {int(speed)}%"
     return f"Sent: {mode} • {int(speed)}%"
+
+
+@callback(
+    Output("motor-command-status", "children"),
+    Input("btn-motor-run", "n_clicks"),
+    Input("btn-motor-stop", "n_clicks"),
+    State("url", "pathname"),
+    State("url", "search"),
+    prevent_initial_call=True,
+)
+def send_motor_command(n_run, n_stop, pathname, search):
+    """Send RUN/STOP in the retained command; read-only viewers never command."""
+    if pathname != "/real" or is_read_only(search):
+        raise PreventUpdate
+
+    trigger = dash.ctx.triggered_id
+    if trigger not in ("btn-motor-run", "btn-motor-stop"):
+        raise PreventUpdate
+    run = 1 if trigger == "btn-motor-run" else 0
+
+    state = mqtt_subscriber.get_control_state()
+    ok = mqtt_subscriber.publish_control(state["mode"], state["speed_pct"],
+                                         run)
+    label = "RUN" if run else "STOP"
+    if not ok:
+        return f"MQTT offline — could not send {label}"
+    return f"Sent: {label} — hardware button remains active"
 
 
 @callback(

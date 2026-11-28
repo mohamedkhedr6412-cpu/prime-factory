@@ -145,8 +145,8 @@ GND(Arduino) = GND(ESP) = GND(المصدر)   <-- نقطة واحدة مشترك
 <h3>4.1 UART Serial</h3>
 <table>
   <tr><th>الاتجاه</th><th>الصيغة</th><th>الملاحظات</th></tr>
-  <tr><td>Arduino → ESP</td><td class='ltr'>V:&lt;volt&gt;,I:&lt;mA&gt;,VIB:&lt;m/s2&gt;,SPD:&lt;pct&gt;,MODE:L|R\n</td><td>كل 1000 ms؛ الصيغة القديمة بلا MODE مقبولة أيضاً وتُعامل كـ LOCAL.</td></tr>
-  <tr><td>ESP → Arduino</td><td class='ltr'>MODE:L|R,SPD:&lt;0..100&gt;\n</td><td>أمر السرعة؛ يُعاد إرسال آخر أمر REMOTE كل 5 ثوانٍ.</td></tr>
+  <tr><td>Arduino → ESP</td><td class='ltr'>V:&lt;volt&gt;,I:&lt;mA&gt;,VIB:&lt;m/s2&gt;,SPD:&lt;pct&gt;,MODE:L|R,TEMP:&lt;C|NULL&gt;,RUN:&lt;0|1&gt;\n</td><td>كل 1000 ms؛ الصيغ القديمة بلا MODE/TEMP/RUN مقبولة أيضاً.</td></tr>
+  <tr><td>ESP → Arduino</td><td class='ltr'>MODE:L|R,SPD:&lt;0..100&gt;[,RUN:&lt;0|1&gt;]\n</td><td>أمر السرعة والتشغيل؛ RUN اختياري ويُمرّر للريلاي. إعادة التأكيد كل 5s بدون RUN حتى لا تُلغي ضغطة زر الهاردوير.</td></tr>
 </table>
 
 <h3>4.2 MQTT Topics</h3>
@@ -154,7 +154,7 @@ GND(Arduino) = GND(ESP) = GND(المصدر)   <-- نقطة واحدة مشترك
   <tr><th>Topic</th><th>QoS</th><th>Retain</th><th>Payload</th><th>الغرض</th></tr>
   <tr><td class='ltr'>prime-factory/data</td><td>1</td><td>false</td><td>JSON</td><td>القراءات الحية؛ لا تُخزّن في الوسيط.</td></tr>
   <tr><td class='ltr'>prime-factory/status</td><td>1</td><td>true</td><td>ONLINE / OFFLINE</td><td>حالة الجهاز + LWT عند انقطاع غير متوقع.</td></tr>
-  <tr><td class='ltr'>prime-factory/control</td><td>1</td><td>true</td><td class='ltr'>MODE:L|R,SPD:0..100</td><td>أمر السرعة؛ يبقى محفوظاً حتى بعد إعادة اتصال ESP.</td></tr>
+  <tr><td class='ltr'>prime-factory/control</td><td>1</td><td>true</td><td class='ltr'>MODE:L|R,SPD:0..100[,RUN:0|1]</td><td>أمر السرعة/التشغيل؛ يبقى محفوظاً حتى بعد إعادة اتصال ESP.</td></tr>
 </table>
 
 <p>عنوان الوسيط المحلي: <code class='ltr'>192.168.100.16:1883</code> (IP اللابتوب على Wi-Fi). عميل ESP: <code>esp32_station</code>. عميل Dash: <code>prime_dashboard_&lt;pid&gt;</code>.</p>
@@ -170,7 +170,7 @@ GND(Arduino) = GND(ESP) = GND(المصدر)   <-- نقطة واحدة مشترك
   <tr><td>speed_pct</td><td>speed_pct</td><td>نسبة مئوية وليس RPM</td></tr>
   <tr><td>weight</td><td>weight_g</td><td>NULL حتى يضاف حساس</td></tr>
   <tr><td>temp</td><td>temp_c</td><td>DS18B20 على Arduino Pin 2؛ يُرسل TEMP:&lt;C|NULL&gt; ويُخزّن رقماً عند توفره</td></tr>
-  <tr><td>status</td><td>status</td><td>IDLE حالياً</td></tr>
+  <tr><td>status</td><td>status</td><td>RUNNING / IDLE من حالة الريلاي الفعلية (RUN في Telemetry)</td></tr>
   <tr><td>error</td><td>anomalies</td><td>يُسجّل فقط إذا كان غير فارغ</td></tr>
   <tr><td>motor_current / servo_angle</td><td>motor_current / servo_angle</td><td>NULL</td></tr>
   <tr><td>control_mode / control_speed_pct</td><td>حقلان في SensorReading</td><td>إقرار من الجهاز</td></tr>
@@ -280,6 +280,7 @@ Project-coding/                    # خارج GitHub اختيارياً
   <tr><td class='ltr'>4a5d8e4</td><td>إضافة وضع القراءة فقط وتوثيق المشاركة.</td></tr>
   <tr><td class='ltr'>2408c86</td><td>إضافة سكربت الرابط العام بضغطة واحدة وتجاهل share-link.txt.</td></tr>
   <tr><td class='ltr'>1c63673</td><td>إضافة هذا المرجع العربي بصيغتي HTML و PDF.</td></tr>
+  <tr><td class='ltr'>f63a96a</td><td>توثيق حساس DS18B20 و telemtry الجديدة.</td></tr>
 </table>
 
 <h3>6.8 إضافة حساس الحرارة DS18B20 (2026-11-28)</h3>
@@ -290,6 +291,16 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>ESP يستقبل الحقل الاختياري وينشر <code>temp</code> رقماً أو <code>null</code>؛ الخريطة الحالية تكتبه في <code>temp_c</code>.</li>
   <li>شاشة OLED تعرض سطراً خامساً للحرارة، وSerial Monitor على ESP اكتسب عمود TEMP.</li>
   <li>بطاقة Temperature (°C) ورسوم PdM والتحليلات تعمل مباشرة دون تغيير في Dash.</li>
+</ul>
+
+<h3>6.9 تشغيل/إيقاف الموتور من المنصة (2026-11-28)</h3>
+<ul>
+  <li>بطاقة Speed Control أصبحت تحتوي زري <strong>▶ Run</strong> و<strong>■ Stop</strong> بجانب سطر حالة الموتور وسطر نتيجة الأمر.</li>
+  <li>الأمر يُرسل على <code class='ltr'>prime-factory/control</code> بالصيغة <code class='ltr'>MODE:&lt;current&gt;,SPD:&lt;last&gt;,RUN:1|0</code> مع QoS 1 و retain=true.</li>
+  <li>ESP يمرّر <code>RUN</code> إلى Arduino على Serial2، فيطبّقه Arduino بنفس منطق زر الهاردوير (<code>motorRunning</code> + <code>applyOutputState()</code>).</li>
+  <li>Telemetry تعيد <code>RUN:0|1</code>، وESP ينشر <code>status:RUNNING|IDLE</code>، فيظهر في بطاقة STATE وعمود <code>status</code> في SQLite.</li>
+  <li>الأزرار تعمل في LOCAL وREMOTE، وتُعطّل في الرابط <code class='ltr'>?view=readonly</code> مع رفض الأمر في السيرفر.</li>
+  <li>إعادة تأكيد REMOTE كل 5 ثوانٍ تُرسل السرعة فقط بدون RUN، حتى يظل زر الهاردوير هو المرجع الأخير لحالة التشغيل.</li>
 </ul>
 
 <div class='page-break'></div>
@@ -369,13 +380,14 @@ Invoke-WebRequest http://127.0.0.1:8050/real -UseBasicParsing</pre>
 <h3>9.1 نتائج التحقق النهائية</h3>
 <ul>
   <li>Arduino Nano compile: OK (<code>ARDUINO_COMPILE_EXIT=0</code>) بعد إضافة DS18B20.</li>
-  <li>ESP32-S3 compile: OK (<code>ESP_COMPILE_EXIT=0</code>) بعد قبول حقل TEMP ونشر temp رقماً أو null.</li>
+  <li>ESP32-S3 compile: OK (<code>ESP_COMPILE_EXIT=0</code>) بعد قبول حقل TEMP ونشر temp رقماً أو null، وحقل RUN ونشر status رقماً نصياً.</li>
   <li>يجب إعادة رفع السكتشين إلى Arduino وESP؛ لم يتم رفع فعلي من هنا.</li>
   <li>Python py_compile لـ app.py والوحدات الخلفية: OK.</li>
   <li>المنصة: HTTP 200 على <code>/real</code> والمنفذ 8050 يستمع على 0.0.0.0.</li>
   <li>الرابط العام: HTTP 200، شارة ONLINE، <code>Live data • just now</code>، جهد 11.3V.</li>
   <li>قراءة فقط: تبويب التحكم مخفي، كل الأزرار disabled، لا أخطاء كونسول.</li>
-  <li>المستودع نظيف بعد الرفع؛ آخر commit <code>2408c86</code> على main.</li>
+  <li>فحص RUN/STOP: أوامر <code>RUN:1</code>/<code>RUN:0</code> صحيحة، الحالة من Telemetry تُقرأ RUNNING/IDLE، والقراءة فقط تمنع الإرسال.</li>
+  <li>المستودع نظيف بعد الرفع؛ راجع سجل الـ commits في قسم 6.7.</li>
 </ul>
 
 <h2>10) المراجع والروابط</h2>

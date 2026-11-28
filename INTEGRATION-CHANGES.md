@@ -354,3 +354,29 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - No dashboard/backend change was required: `backend/mqtt_subscriber.py` already maps `temp` to `temp_c`, and `app.py` already has a `Temperature (°C)` KPI, vibration/temperature chart, PdM analytics and anomaly rule.
 - Both sketches must be re-uploaded by the user; no hardware upload was performed here.
 - Wiring reminder that must be respected: DS18B20 `DQ → Pin 2`, `VDD → 5V`, `GND → common ground`, and a **4.7 kΩ pull-up from DQ to 5V** unless the module already includes one.
+
+---
+
+## 13) Dashboard RUN/STOP mirroring the hardware button (2026-11-28)
+
+### Request
+- Add a platform action to start and stop the motor with exactly the same effect as the hardware button, while the hardware button keeps working.
+
+### Firmware
+- `Project-main.ino` (Arduino): `applyControlCommand()` now recognises an optional trailing `RUN:0|1` in the control line and sets `motorRunning` exactly as `handleButton()` does before calling `applyOutputState()`. Telemetry appends `,RUN:<0|1>` so the platform sees the real relay state. OLED shows `RUN`/`STP` next to the mode.
+- `project-auxiliary.ino` (ESP): `forwardControlCommand(mode, speed, runState=-1)` forwards RUN to `Serial2` only when the MQTT command contains it; `onMqttMessage()` parses the token. `parseTelemetry()` reads `RUN` and mirrors the relay state. `publishTelemetry()` emits `"status":"RUNNING"` or `"IDLE"` instead of the fixed `IDLE`. Serial Monitor gained a `MOTOR` column.
+- The 5 s REMOTE re-confirm still calls `forwardControlCommand()` with the default `-1`, so it never rewrites RUN and never overwrites a later hardware button press.
+
+### Platform
+- `backend/mqtt_subscriber.py`: `publish_control(mode, speed, run=None)` optionally appends `,RUN:0|1` to the retained QoS 1 command. `handle_payload()` acknowledges `status:RUNNING|IDLE` into `get_control_state()["running"]`. Old commands without RUN are unchanged.
+- `app.py`: Speed Control card has **▶ Run** and **■ Stop** buttons, a motor-state line and a command status line. Buttons are enabled only when MQTT is connected and telemetry exists; `?view=readonly` disables them and the callback rejects the command server-side. `speed-actual-state` now also shows the RUNNING/IDLE state, and `kpi-state` shows it through the existing `status` mapping.
+- No schema change: SQLite keeps using the existing `status` column.
+
+### Verification
+- Arduino Nano compile: OK (`ARDUINO_COMPILE_EXIT=0`).
+- ESP32-S3 compile: OK (`ESP_COMPILE_EXIT=0`).
+- Python `py_compile` on `app.py` and `backend/mqtt_subscriber.py`: OK.
+- Unit check: telemetry `status:RUNNING` → `control_running=True`; `status:IDLE` → `False`; `publish_control(..., 1)` → `MODE:R,SPD:80,RUN:1`; `publish_control(..., "stop")` → `MODE:L,SPD:0,RUN:0`; no-RUN call keeps the old payload.
+- Dash check: buttons present in the Real layout, enabled with live telemetry, disabled in `?view=readonly`; read-only callback raised `PreventUpdate` without publishing. Browser `/real` had no console errors.
+- Dashboard process restarted on port 8050 after the change.
+- Both sketches must be re-uploaded by the user before hardware RUN/STOP works.

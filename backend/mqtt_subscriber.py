@@ -46,9 +46,10 @@ class MqttSubscriber:
         self.is_connected = False
         self.mqtt_status = "UNKNOWN"
         self.latest: Optional[SensorReading] = None
-        # Last speed command sent from this dashboard (not a hardware ack).
+        # Last speed/run command sent from this dashboard (not a hardware ack).
         self.control_mode = "LOCAL"
         self.control_speed_pct = 0
+        self.control_running: Optional[bool] = None
         self._lock = threading.Lock()
         self._client = None
         self._last_energy_time: Optional[datetime] = None
@@ -181,6 +182,12 @@ class MqttSubscriber:
                 self.control_speed_pct = int(
                     self._as_float(payload.get("control_speed_pct")))
 
+        # Hardware acknowledgement of the RUN/STOP state, carried by telemetry.
+        ack_status = str(payload.get("status") or "").strip().upper()
+        if ack_status in ("RUNNING", "IDLE"):
+            with self._lock:
+                self.control_running = (ack_status == "RUNNING")
+
         # ESP republishes the last sample every second with duplicate=true.
         # Ignore it so SQLite and energy_log only get genuine Arduino samples.
         if payload.get("duplicate") in (True, 1, "true", "True"):
@@ -220,19 +227,34 @@ class MqttSubscriber:
             return {
                 "mode": self.control_mode,
                 "speed_pct": self.control_speed_pct,
+                "running": self.control_running,
             }
 
-    def publish_control(self, mode: Any, speed_pct: Any) -> bool:
-        """Publish MODE:L|R,SPD:0..100 as a retained QoS 1 MQTT command."""
+    def publish_control(self, mode: Any, speed_pct: Any,
+                        run: Any = None) -> bool:
+        """Publish MODE:L|R,SPD:0..100[,RUN:0|1] as a retained QoS 1 command."""
         mode_text = ("R" if str(mode).strip().upper() in ("REMOTE", "R")
                      else "L")
         speed = int(round(self._as_float(speed_pct)))
         speed = max(0, min(100, speed))
         payload = f"MODE:{mode_text},SPD:{speed}"
 
+        # RUN is optional: old commands set neither RUN nor dashboard state.
+        run_state: Optional[int] = None
+        if run is not None:
+            run_text = str(run).strip().lower()
+            if run_text in ("1", "true", "run", "start", "on"):
+                run_state = 1
+            elif run_text in ("0", "false", "stop", "off"):
+                run_state = 0
+        if run_state is not None:
+            payload += f",RUN:{run_state}"
+
         with self._lock:
             self.control_mode = "REMOTE" if mode_text == "R" else "LOCAL"
             self.control_speed_pct = speed
+            if run_state is not None:
+                self.control_running = (run_state == 1)
 
         if not self.is_connected or self._client is None:
             return False
