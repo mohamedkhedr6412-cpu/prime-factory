@@ -328,3 +328,29 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Follow-up: with the command wire on GPIO43, the ESP reported "no data" while still forwarding MQTT commands. Moved `Serial2` to GPIO16/17 and added RX-byte diagnostics; ESP32-S3 compile remained OK.
 - The local work was committed as `c67c281` and pushed to `origin/main`; no database or firmware sketch was uploaded.
 - Added `PROJECT-REFERENCE.html` and generated `PROJECT-REFERENCE.pdf`: an Arabic reference covering every tool, protocol, wiring rule, change, and the full troubleshooting log reported by the user.
+
+---
+
+## 12) DS18B20 temperature sensor on Arduino Pin 2 (2026-11-28)
+
+### Request
+- Add a OneWire temperature sensor to both firmware sketches. Sensor is a DS18B20 connected to Arduino **digital Pin 2**.
+
+### `Project-coding/Arduino-Main/Project-main/Project-main.ino`
+- Added `OneWire` 2.3.8 and `DallasTemperature` 4.0.6 includes, `PIN_ONE_WIRE = 2`, and a `DallasTemperature` object.
+- `setup()` calls `begin()`, `setWaitForConversion(false)`, `setResolution(12)` and an initial `requestTemperatures()` so no blocking 750 ms conversion delays the 1 s telemetry tick.
+- `readTemperature()` reads the previous conversion only when `isConversionComplete()`, validates the range `-55..125 °C`, then requests the next conversion. It runs even while the motor is off.
+- OLED sensor view now has five compact lines and shows `T:<value>C` or `T:--.-C` until a valid reading exists.
+- Telemetry is now `V:...,I:...,VIB:...,SPD:...,MODE:L|R,TEMP:<C|NULL>`; `TEMP:NULL` is sent until the first valid DS18B20 reading. Old four/five-field telemetry remains accepted by the ESP.
+
+### `Project-coding/ESP-Main/project-auxiliary/project-auxiliary.ino`
+- `parseTelemetry()` accepts the optional trailing `TEMP:` token. `NULL`, `NAN`, out-of-range values, or a missing token set `hasTemperature=false`.
+- `publishTelemetry()` now emits `"temp":<number>` when valid, otherwise `"temp":null`; the MQTT field name stays `temp` so the existing SQLite mapping writes `sensor_readings.temp_c` unchanged.
+- Serial Monitor table gained a `TEMP` column; header comments and retry notes were corrected to the current 2 s / 2 s timings.
+
+### Verification
+- Arduino Nano compile: OK (`ARDUINO_COMPILE_EXIT=0`).
+- ESP32-S3 compile: OK (`ESP_COMPILE_EXIT=0`).
+- No dashboard/backend change was required: `backend/mqtt_subscriber.py` already maps `temp` to `temp_c`, and `app.py` already has a `Temperature (°C)` KPI, vibration/temperature chart, PdM analytics and anomaly rule.
+- Both sketches must be re-uploaded by the user; no hardware upload was performed here.
+- Wiring reminder that must be respected: DS18B20 `DQ → Pin 2`, `VDD → 5V`, `GND → common ground`, and a **4.7 kΩ pull-up from DQ to 5V** unless the module already includes one.

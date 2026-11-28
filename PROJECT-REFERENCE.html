@@ -169,7 +169,7 @@ GND(Arduino) = GND(ESP) = GND(المصدر)   <-- نقطة واحدة مشترك
   <tr><td>vibration_ms2</td><td>vibration_ms2</td><td>حي، بوحدة m/s²</td></tr>
   <tr><td>speed_pct</td><td>speed_pct</td><td>نسبة مئوية وليس RPM</td></tr>
   <tr><td>weight</td><td>weight_g</td><td>NULL حتى يضاف حساس</td></tr>
-  <tr><td>temp</td><td>temp_c</td><td>NULL في DB؛ 0.0 للآلات الحاسبة فقط</td></tr>
+  <tr><td>temp</td><td>temp_c</td><td>DS18B20 على Arduino Pin 2؛ يُرسل TEMP:&lt;C|NULL&gt; ويُخزّن رقماً عند توفره</td></tr>
   <tr><td>status</td><td>status</td><td>IDLE حالياً</td></tr>
   <tr><td>error</td><td>anomalies</td><td>يُسجّل فقط إذا كان غير فارغ</td></tr>
   <tr><td>motor_current / servo_angle</td><td>motor_current / servo_angle</td><td>NULL</td></tr>
@@ -264,7 +264,7 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>حد إنذار الجهد: ≤9.0V والرجوع عند ≥10.2V (هستيريسس 1.2V) في Arduino، ومطابقته للعرض في ESP.</li>
 </ul>
 
-<h3>6.6 المشاركة وال구성</h3>
+<h3>6.6 المشاركة وإعداد التشغيل</h3>
 <ul>
   <li>إضافة وضع قراءة فقط: <code>/real?view=readonly</code> يخفي تبويب التحكم ويعطّل المدخلات ويرفض الأوامر في السيرفر.</li>
   <li>إضافة <code>start-platform.bat</code> واختصار <code>PRIME-Factory.lnk</code>.</li>
@@ -279,7 +279,18 @@ Project-coding/                    # خارج GitHub اختيارياً
   <tr><td class='ltr'>c67c281</td><td>التكامل الأساسي، الواجهة، الطاقة، التحكم، إزالة DB artifacts.</td></tr>
   <tr><td class='ltr'>4a5d8e4</td><td>إضافة وضع القراءة فقط وتوثيق المشاركة.</td></tr>
   <tr><td class='ltr'>2408c86</td><td>إضافة سكربت الرابط العام بضغطة واحدة وتجاهل share-link.txt.</td></tr>
+  <tr><td class='ltr'>1c63673</td><td>إضافة هذا المرجع العربي بصيغتي HTML و PDF.</td></tr>
 </table>
+
+<h3>6.8 إضافة حساس الحرارة DS18B20 (2026-11-28)</h3>
+<ul>
+  <li>حساس OneWire من نوع DS18B20 على Arduino Pin 2 مع مقاومة رفع 4.7kΩ إلى 5V وأرضية مشتركة.</li>
+  <li>Arduino يستخدم OneWire 2.3.8 + DallasTemperature 4.0.6 في وضع غير حاجز (<code>setWaitForConversion(false)</code>) حتى لا يتأخر إرسال Telemetry كل 1s.</li>
+  <li>Telemetry الجديد: <code>V:...,I:...,VIB:...,SPD:...,MODE:L|R,TEMP:&lt;C|NULL&gt;</code>؛ القيمة NULL حتى أول تحويل صالح.</li>
+  <li>ESP يستقبل الحقل الاختياري وينشر <code>temp</code> رقماً أو <code>null</code>؛ الخريطة الحالية تكتبه في <code>temp_c</code>.</li>
+  <li>شاشة OLED تعرض سطراً خامساً للحرارة، وSerial Monitor على ESP اكتسب عمود TEMP.</li>
+  <li>بطاقة Temperature (°C) ورسوم PdM والتحليلات تعمل مباشرة دون تغيير في Dash.</li>
+</ul>
 
 <div class='page-break'></div>
 
@@ -321,7 +332,7 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>لإعادة توليده: ضغطة على <strong>PRIME-Share-Link</strong> أو تشغيل <code>start-share-link.bat</code>. للإيقاف: <code>start-share-link.bat -Stop</code>.</li>
   <li>تشغيل المنصة يومياً: ضغطة على <strong>PRIME-Factory</strong> أو <code>start-platform.bat</code>.</li>
   <li>خطوة تدريب AI القادمة تقرأ من <code>data/factory.db</code> المحلية؛ لا يلزم أي بيانات أو خدمة جديدة.</li>
-  <li>الحقول غير المتاحة (weight/temp/motor_current/servo_angle) تظل null ولا تُختلق قيم.</li>
+  <li>الحقول غير المتاحة (weight/motor_current/servo_angle) تظل null ولا تُختلق قيم؛ أما temp فأصبح متاحاً من DS18B20 ويعرض NULL فقط قبل أول قراءة صالحة.</li>
   <li>Status الحالي للقراءة IDLE؛ RPM و units لا تزال 0 لأن ESP لا يرسلها.</li>
   <li>المستودع الرسمي: <code class='ltr'>https://github.com/mohamedkhedr6412-cpu/prime-factory</code>.</li>
 </ul>
@@ -357,8 +368,9 @@ Invoke-WebRequest http://127.0.0.1:8050/real -UseBasicParsing</pre>
 
 <h3>9.1 نتائج التحقق النهائية</h3>
 <ul>
-  <li>Arduino Nano compile: OK (<code>ARDUINO_COMPILE_EXIT=0</code>).</li>
-  <li>ESP32-S3 compile: OK (<code>ESP_COMPILE_EXIT=0</code>).</li>
+  <li>Arduino Nano compile: OK (<code>ARDUINO_COMPILE_EXIT=0</code>) بعد إضافة DS18B20.</li>
+  <li>ESP32-S3 compile: OK (<code>ESP_COMPILE_EXIT=0</code>) بعد قبول حقل TEMP ونشر temp رقماً أو null.</li>
+  <li>يجب إعادة رفع السكتشين إلى Arduino وESP؛ لم يتم رفع فعلي من هنا.</li>
   <li>Python py_compile لـ app.py والوحدات الخلفية: OK.</li>
   <li>المنصة: HTTP 200 على <code>/real</code> والمنفذ 8050 يستمع على 0.0.0.0.</li>
   <li>الرابط العام: HTTP 200، شارة ONLINE، <code>Live data • just now</code>، جهد 11.3V.</li>

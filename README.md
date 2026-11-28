@@ -207,5 +207,6 @@ See Constitution §19 (Final Testing Checklist).
 - Real Mode uses the local ESP32-S3 → Mosquitto → SQLite path.
 - To speed up updates, `Project-main.ino` now sends telemetry every 1 s with fewer blocking sensor samples, and `project-auxiliary.ino` republishes the last sample every 1 s with `"duplicate": true`; the subscriber ignores duplicate republishes so SQLite and energy are not double counted. Both sketches must be re-uploaded to the boards.
 - Never commit `*.db` files; recreate the local DB with `python init_db.py`.
+- DS18B20 temperature sensor is wired to Arduino **Pin 2** with a 4.7 kΩ pull-up to 5 V. Firmware sends `TEMP:<C|NULL>` in telemetry; ESP publishes `temp` as a number or `null`, and the existing `Temperature (°C)` KPI/chart/PdM analytics use it directly.
 - Full Arabic reference and troubleshooting log: `PROJECT-REFERENCE.pdf` (source: `PROJECT-REFERENCE.html`). It documents tools, protocols, wiring, all fixes, and the complete issue log.
 - Constitution reference: `docs/Software-Constitution/v1.0-complete.html`
