@@ -46,19 +46,28 @@ To stop the dashboard later, close the minimized **PRIME-Factory Dashboard** con
 
 ---
 
-## Sharing with the supervisor and team (read-only)
+## Sharing with a friend, supervisor and team
 
-The full page stays at `/real` and keeps every control. Share this link instead:
+Two links are available through the same public tunnel:
 
 ```text
-http://<your-address>:8050/real?view=readonly
+http://<your-address>:8050/real                 ← full control (speed + Run/Stop)
+http://<your-address>:8050/real?view=readonly   ← monitoring only
 ```
 
-A read-only link hides the **Speed Control** tab, disables every speed input, and the server rejects any command coming from that link. Monitoring, charts, analytics and the energy log remain fully visible. Use a tunnel (Cloudflare Quick Tunnel, Tailscale Funnel or ngrok) to give the team a public HTTPS link; the dashboard itself binds `0.0.0.0:8050` and only needs outbound access for the tunnel. Never expose the MQTT broker port `1883` publicly.
+The full-control link shows the **Speed Control** tab and lets anyone who has the URL change speed and run/stop the real motor (REMOTE mode still required for the Run/Stop buttons). Treat the URL like a password: only send it to people you trust. The read-only link hides the Speed Control tab, disables all inputs and the server rejects every command from that link; charts, analytics and the energy log remain visible. Use a tunnel (Cloudflare Quick Tunnel, Tailscale Funnel or ngrok) for public HTTPS; the dashboard binds `0.0.0.0:8050` and only needs outbound access. Never expose the MQTT broker port `1883` publicly.
 
 ### One-click share link (Cloudflare Quick Tunnel)
 
-The script expects `cloudflared.exe` at `C:\prime-factory\cloudflared.exe`. Double-click **`start-share-link.bat`** (or the Desktop shortcut **PRIME-Share-Link**) on the host PC. It checks/starts the dashboard and tunnel, waits for the public URL, writes it to `share-link.txt`, and opens the read-only page automatically. Copy that link to the supervisor and teammates. Cloudflare Quick Tunnel URLs change whenever the tunnel restarts — rerun the script and send the new link. To stop the tunnel, run `start-share-link.bat -Stop`. The database is never uploaded; viewers only receive rendered dashboard pages.
+The script expects `cloudflared.exe` at `C:\prime-factory\cloudflared.exe`. Double-click **`start-share-link.bat`** (or the Desktop shortcut **PRIME-Share-Link**) on the host PC. By default it opens the **full-control** `/real` page and prints a warning that anyone with the URL can command the motor. Add `-ReadOnly` for the safe monitoring-only link:
+
+```text
+start-share-link.bat            → https://xxxx.trycloudflare.com/real
+start-share-link.bat -ReadOnly  → https://xxxx.trycloudflare.com/real?view=readonly
+start-share-link.bat -Stop      → stop the tunnel
+```
+
+The script checks/starts the dashboard and tunnel, waits for the public URL, writes it to `share-link.txt` and opens it automatically in the browser. Cloudflare Quick Tunnel URLs change whenever the tunnel restarts — rerun the script and send the new link. The database is never uploaded; viewers only receive rendered dashboard pages.
 
 ---
 

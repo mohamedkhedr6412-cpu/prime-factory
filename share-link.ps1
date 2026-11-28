@@ -1,7 +1,8 @@
-param([switch]$Stop)
+param([switch]$Stop, [switch]$ReadOnly)
 
-# PRIME-Factory - one-click public read-only share link.
-# The full-control page stays at /real. This script only opens /real?view=readonly.
+# PRIME-Factory - one-click public share link.
+# Default: full control at /real (anyone with the URL can command the motor).
+# -ReadOnly: monitoring-only link at /real?view=readonly.
 
 $project = "C:\Users\MTS\Desktop\graduation project\Github\prime-factory-main"
 $python = Join-Path $project "venv\Scripts\python.exe"
@@ -10,7 +11,8 @@ $outLog = "C:\prime-factory\cloudflared.out.log"
 $errLog = "C:\prime-factory\cloudflared.err.log"
 $linkFile = Join-Path $project "share-link.txt"
 $localUrl = "http://127.0.0.1:8050"
-$readonlyPath = "/real?view=readonly"
+$sharePath = if ($ReadOnly) { "/real?view=readonly" } else { "/real" }
+$modeLabel = if ($ReadOnly) { "read-only" } else { "FULL CONTROL" }
 
 function Test-Port([int]$Port) {
     $client = New-Object Net.Sockets.TcpClient
@@ -65,7 +67,7 @@ if (-not (Test-Port 8050)) {
 
 $tunnel = Get-Process cloudflared -ErrorAction SilentlyContinue
 if (-not $tunnel) {
-    Write-Host "Starting public read-only tunnel..."
+    Write-Host "Starting public tunnel ($modeLabel)..."
     Start-Process -FilePath $cloudflared -ArgumentList @(
         "tunnel", "--no-autoupdate", "--url", $localUrl
     ) -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog | Out-Null
@@ -77,7 +79,7 @@ for ($i = 0; $i -lt 40; $i++) {
     $text = Get-Content $errLog -Raw -ErrorAction SilentlyContinue
     $match = [regex]::Match($text, "https://[a-zA-Z0-9-]+\.trycloudflare\.com")
     if ($match.Success) {
-        $shareUrl = $match.Value + $readonlyPath
+        $shareUrl = $match.Value + $sharePath
         break
     }
     if (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) { break }
@@ -90,8 +92,12 @@ if (-not $shareUrl) {
 
 Set-Content -Path $linkFile -Value $shareUrl -Encoding UTF8
 Write-Host ""
-Write-Host "Share this link (read-only):"
+Write-Host "Share this link ($modeLabel):"
 Write-Host $shareUrl
+if (-not $ReadOnly) {
+    Write-Host "WARNING: anyone with this URL can change speed and RUN/STOP the real motor."
+    Write-Host "Use 'start-share-link.bat -ReadOnly' for a monitoring-only link instead."
+}
 Write-Host ""
 Write-Host "Saved locally to: $linkFile"
 Write-Host "To stop the tunnel later: start-share-link.bat -Stop"

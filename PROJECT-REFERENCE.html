@@ -314,6 +314,15 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>التبديل مبني على قيمة <code>STATE</code> الحالية من Telemetry، لذلك لا يحتاج firmware أو MQTT أو قاعدة بيانات جديدة.</li>
 </ul>
 
+<h3>6.11 مشاركة رابط التحكم مع صديق (2026-11-28)</h3>
+<ul>
+  <li>سكريبت <code class='ltr'>start-share-link.bat</code> يفتح افتراضياً الصفحة الكاملة <code class='ltr'>/real</code>، وفيها تبويب Speed Control وأزرار Run/Stop، حتى يتمكن الصديق من التحكم الفعلي.</li>
+  <li>الخيار <code class='ltr'>-ReadOnly</code> يرجّع الرابط الآمن <code class='ltr'>/real?view=readonly</code> للمشاهدة فقط، والخيار <code class='ltr'>-Stop</code> يوقف النفق.</li>
+  <li>تحذير واضح في نافذة السكريبت: أي شخص معه الرابط يستطيع تغيير السرعة وتشغيل/إيقاف الموتور، لذلك يُعامل الرابط ككلمة سر ولا يُرسل إلا لشخص موثوق.</li>
+  <li>المنفذ <code>1883</code> الخاص بـ MQTT لا يُعرض على الإنترنت، والقاعدة لا تُرفع؛ المشاهد يستلم صفحات فقط.</li>
+  <li>حماية <code class='ltr'>?view=readonly</code> على السيرفر لسه شغّالة ولم يتغير شيء في <code class='ltr'>app.py</code>.</li>
+</ul>
+
 <div class='page-break'></div>
 
 <h2>7) سجل المشاكل والأخطاء وحلولها</h2>

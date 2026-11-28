@@ -407,3 +407,24 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Browser on `/real`: `/assets/motor_running.svg` returned HTTP 200, image loaded (`naturalWidth=245`) and live `STATE=RUNNING` selected the running SVG with `RUNNING` pill; no console errors.
 - After the layout change: image rendered 210 px wide in the right column (`imgLeft=617` vs `kpiRight=505`), so it sits beside the readings; `STOPPED` state shown with no console errors.
 - Dashboard restarted on port 8050 after the change.
+
+---
+
+## 15) Public full-control share link (2026-11-28)
+
+### Request
+- Share the control page with a friend so they can actually command the motor, while keeping the previously prepared monitoring-only link available for later use.
+
+### Sharing script
+- `share-link.ps1`: accepts `-Stop` and the new `-ReadOnly` switch. Default opens the **full-control** `/real` page; `-ReadOnly` keeps the old `/real?view=readonly` behaviour. `$sharePath` and `$modeLabel` are derived from the switch, so there is a single code path for both links.
+- Default mode prints a clear warning that anyone with the URL can change speed and RUN/STOP the real motor, and points to `-ReadOnly` for a safe link. `-Stop` still kills the Cloudflare tunnel.
+- `start-share-link.bat`: prints the three valid invocations in the console (`default`, `-ReadOnly`, `-Stop`) and still forwards all arguments with `%*`.
+- No change to `app.py`: the existing server-side read-only guard stays active for `?view=readonly`, so monitoring links remain unable to publish commands.
+
+### Documentation
+- `README.md`: sharing section now documents both links and treats the full-control URL like a password; warns that MQTT port `1883` must never be exposed.
+
+### Verification
+- Script switches parsed by PowerShell: default → `/real` with `FULL CONTROL` label; `-ReadOnly` → `/real?view=readonly` with `read-only` label.
+- Local dashboard still serves `HTTP 200` on both `/real` and `/real?view=readonly`. Browser check after callbacks settled: `#real-tab-control` has `display: block` on `/real` and `display: none` on the read-only link; server-side read-only command guard unchanged (`test_dash_control.py` OK).
+- No firmware, MQTT, SQLite or dashboard-layout change in this step.
