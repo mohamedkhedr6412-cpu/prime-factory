@@ -492,3 +492,29 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 
 ### Verification
 - Browser scan of every visible text node computed its colour and nearest opaque background and checked contrast on `/real`, `/` and `/simulation`: no white-on-white text remained; `LOCAL`/`REMOTE`/`Run time`/`Speed Control` now resolve to `rgb(43,41,38)` or `rgb(111,106,96)` on white. No console errors.
+
+---
+
+## 19) Offline demo mode — USB serial instead of Wi-Fi (2026-11-29)
+
+### Request
+- User needs to demonstrate the platform in front of the supervisor with **no internet and no Wi-Fi**, and insisted that every previously implemented feature stay unchanged.
+
+### Additive design
+- No change to `app.py`, `backend/mqtt_subscriber.py`, SQLite schema, MQTT topics/QoS, layout, colours, RUN/STOP rules or the public share scripts.
+- New `backend/usb_mqtt_bridge.py`: reads USB serial telemetry and publishes the same `prime-factory/data` JSON (QoS 1, retain=false, `duplicate:false`), sets retained `prime-factory/status` ONLINE/OFFLINE with LWT, and forwards `prime-factory/control` back to the USB port. Auto-detects either:
+  - **esp** — ESP32-S3 USB at 115200, new `[T] <raw Arduino line>` prefix;
+  - **arduino** — Arduino Uno USB at 9600, raw `V:` lines (no firmware change needed).
+- New `start-usb-demo.bat`: starts local Mosquitto and Dash if absent, then the bridge. Optional `--port COMx` / `--mode esp|arduino`.
+- ESP sketch (`Project-coding/.../project-auxiliary.ino`) additions only: reprint the accepted Arduino line as `[T] ...` on Serial0, a `readUsbCommand()` function that accepts the unchanged `MODE:L|R,SPD:..[,RUN:0|1]` string on Serial0, and one call to it in `loop()`. The existing MQTT/Wi-Fi callback code was **not** refactored or altered.
+
+### Why it is safe
+- The dashboard still only consumes MQTT; the bridge simply replaces the ESP's Wi-Fi publisher with a USB publisher for the demo.
+- The new ESP serial output is ignored by the old Wi-Fi path, and the USB command reader is inert unless a `MODE:` line is actually sent from the bridge.
+- Run only one publisher at a time: stop the bridge before using ESP Wi-Fi again.
+
+### Verification
+- ESP compile with `esp32:esp32:esp32s3`: OK.
+- `py_compile backend/usb_mqtt_bridge.py`: OK.
+- `test_usb_bridge.py`: Arduino line parsing (mA→A, TEMP:NULL→null, RUN→RUNNING/IDLE), JSON contract fields, and MQTT command write-back to USB all passed.
+- No ESP was attached to the PC during this step, so live USB hardware verification remains for the user with `start-usb-demo.bat`.

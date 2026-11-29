@@ -69,6 +69,15 @@ start-share-link.bat -Stop      → stop the tunnel
 
 The script checks/starts the dashboard and tunnel, waits for the public URL, writes it to `share-link.txt` and opens it automatically in the browser. Cloudflare Quick Tunnel URLs change whenever the tunnel restarts — rerun the script and send the new link. The database is never uploaded; viewers only receive rendered dashboard pages.
 
+### Offline demo — USB instead of Wi-Fi (no internet needed)
+
+Double-click **`start-usb-demo.bat`**. It starts Mosquitto (if needed), the dashboard, and a new `backend/usb_mqtt_bridge.py` process. The bridge reads telemetry from USB serial and publishes the **same** `prime-factory/data` JSON contract the ESP normally sends over Wi-Fi; dashboard commands on `prime-factory/control` are written back to the same cable. `app.py`, the MQTT subscriber, SQLite and every existing feature are unchanged.
+
+- **ESP source (recommended for the demo):** re-upload `project-auxiliary.ino` (added only a `[T] ` reprint of each Arduino line to USB and a USB command reader). Connect the ESP to the laptop with USB; the Arduino stays wired to the ESP on `Serial2` as before. The bridge auto-detects the port at 115200.
+- **Arduino source (fallback, no new firmware):** connect the Arduino Uno USB at 9600; the bridge auto-detects raw `V:` lines and sends commands directly to the Arduino.
+- Force a source with `start-usb-demo.bat --port COM5 --mode esp` (or `--mode arduino`). Close the **PRIME USB Bridge** window to stop; it publishes retained `OFFLINE`.
+- Only use one source at a time — the USB bridge and the ESP Wi-Fi path must not publish status simultaneously. The Cloudflare share link is not available in this mode; open `http://127.0.0.1:8050/real` locally.
+
 ---
 
 ## Tech Stack (Python 3.14)

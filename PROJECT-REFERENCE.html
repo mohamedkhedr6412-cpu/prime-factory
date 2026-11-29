@@ -340,6 +340,14 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>قواعد الطباعة/PDF ذات الخلفية البيضاء تُرِكت كما هي، والنسخة الأرشيفية من دستور البرمجيات لم تُعدل.</li>
 </ul>
 
+<h3>6.14 وضع العرض بدون WiFi — جسر USB (2026-11-29)</h3>
+<ul>
+  <li>للعرض أمام الدكتور بدون إنترنت ولا WiFi: ملف <code>start-usb-demo.bat</code> يشغّل Mosquitto والداشبورد ثم جسر <code>backend/usb_mqtt_bridge.py</code>.</li>
+  <li>الجسر يقرأ سطر الأردوينو من كابل USB وينشر نفس رسالة MQTT <code>prime-factory/data</code> بجودة QoS 1، ويكتب أوامر <code>prime-factory/control</code> رجوعاً على نفس الكابل — لذلك السرعة وRun/Stop شغالين كما هم.</li>
+  <li>مصدر ESP (115200) يحتاج رفع سكتش ESP المحدَّث: يضيف سطر <code>[T]</code> واحد واستقبال أوامر من USB فقط، بدون تغيير مسار WiFi/MQTT القديم. مصدر الأردوينو المباشر (9600) لا يحتاج أي تحديث firmware.</li>
+  <li>لم يتغير أي شيء في الواجهة أو قاعدة البيانات أو البروتوكولات أو الروابط العامة؛ الجسر بديل مؤقت عن نشر ESP عبر WiFi.</li>
+</ul>
+
 <div class='page-break'></div>
 
 <h2>7) سجل المشاكل والأخطاء وحلولها</h2>
@@ -368,6 +376,7 @@ Project-coding/                    # خارج GitHub اختيارياً
   <tr><td>19</td><td>gh auth setup-git فشل.</td><td>git.exe غير موجود في PATH.</td><td>استخدام المسار الكامل لـ git.exe و gh.exe.</td><td>الpush نجح رغم التحذير.</td></tr>
   <tr><td>20</td><td>إنذار الجهد عند 10.2V كان مبكراً.</td><td>العتبة القديمة 15% أقل من 12V.</td><td>≤9.0V والرجوع ≥10.2V بهستيريسس 1.2V.</td><td>Nano compile OK؛ ESP compile OK.</td></tr>
   <tr><td>21</td><td>قلت: كلمات زي LOCAL وREMOTE اختفت بعد تغيير اللون.</td><td>حاوية التطبيق <code>bg-dark text-light</code> كانت تفرض نص أبيض على بطاقات بيضاء.</td><td>قواعد CSS خاصة بالنص الثابت والعناوين والـ labels بلون داكن، والرمادي للنص المساعد.</td><td>فحص تباين لكل النصوص في /real و/ و/simulation: لا أبيض على أبيض.</td></tr>
+  <tr><td>22</td><td>قلت: لازم نشغّل المنصة والـ ESP بدون WiFi في العرض.</td><td>ESP كان ينشر عبر WiFi فقط، والداشبورد يقرأ MQTT فقط.</td><td>جسر USB جديد ينشر نفس رسالة MQTT من كابل USB، مع سطر <code>[T]</code> واستقبال أوامر في سكتش ESP.</td><td>ESP compile OK؛ اختبار الجسر OK؛ التجربة العملية بالكابل على الدكتور.</td></tr>
 </table>
 
 <div class='page-break'></div>
