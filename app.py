@@ -37,20 +37,20 @@ from backend.pdm_calculator import PdMCalculator
 from backend.rule_based_ai import RuleBasedAI
 
 # ================================================================
-# 0) Shared design tokens — calm slate palette, easy on the eyes
+# 0) Shared design tokens — warm ground palette (clay, sand, olive)
 # ================================================================
 COLORS = {
-    "bg": "#0f172a",
-    "surface": "#1e293b",
-    "surface_alt": "#273449",
-    "border": "#334155",
-    "text": "#e2e8f0",
-    "muted": "#94a3b8",
-    "primary": "#38bdf8",
-    "success": "#34d399",
-    "warning": "#fbbf24",
-    "danger": "#f87171",
-    "info": "#22d3ee",
+    "bg": "#1b1916",
+    "surface": "#26221d",
+    "surface_alt": "#312b24",
+    "border": "#41392f",
+    "text": "#f3ece1",
+    "muted": "#b6a994",
+    "primary": "#c98b5e",
+    "success": "#8a9a5b",
+    "warning": "#d9a74f",
+    "danger": "#d9735b",
+    "info": "#d2a679",
 }
 
 
@@ -650,11 +650,11 @@ def build_real_mode_layout():
                                 data=[],
                                 page_size=10,
                                 style_table={"overflowX": "auto"},
-                                style_cell={"backgroundColor": "#212529",
-                                            "color": "#f8f9fa",
+                                style_cell={"backgroundColor": "#26221d",
+                                            "color": "#f3ece1",
                                             "textAlign": "left",
                                             "padding": "6px"},
-                                style_header={"backgroundColor": "#343a40",
+                                style_header={"backgroundColor": "#312b24",
                                               "fontWeight": "bold"},
                             )
                         ])
@@ -1265,7 +1265,7 @@ def update_real_charts(pathname, n):
         y=[d.get("current_a", 0) for d in data],
         mode='lines',
         name='Current (A)',
-        line=dict(color='blue')
+        line=dict(color='#c98b5e')
     ))
     fig1.add_trace(go.Scatter(
         x=[d.get("timestamp", "") for d in data],
@@ -1273,7 +1273,7 @@ def update_real_charts(pathname, n):
         mode='lines',
         name='Voltage (V)',
         yaxis='y2',
-        line=dict(color='orange')
+        line=dict(color='#d9a74f')
     ))
     fig1.update_layout(
         title="Current & Voltage (Last 60s)",
@@ -1289,7 +1289,7 @@ def update_real_charts(pathname, n):
         y=[d.get("vibration_ms2", d.get("vib_rms", 0)) for d in data],
         mode='lines',
         name='Vibration (m/s²)',
-        line=dict(color='red')
+        line=dict(color='#d9735b')
     ))
     fig2.add_trace(go.Scatter(
         x=[d.get("timestamp", "") for d in data],
@@ -1297,7 +1297,7 @@ def update_real_charts(pathname, n):
         mode='lines',
         name='Temperature (°C)',
         yaxis='y2',
-        line=dict(color='green')
+        line=dict(color='#8a9a5b')
     ))
     fig2.update_layout(
         title="Vibration & Temperature (Last 60s)",
@@ -1417,7 +1417,7 @@ def _energy_chart(summary, view, tariff):
         x=labels,
         y=wh,
         customdata=custom,
-        marker_color="#ffb703",
+        marker_color="#d9a74f",
         hovertemplate=(
             "<b>%{x}</b><br>Energy: %{y:.3f} Wh<br>"
             "kWh: %{customdata[0]:.6f}<br>"
@@ -1607,10 +1607,10 @@ def _markers(t_inject, t_detect, t_fail):
             html.Span("● ", style={"color": color}),
             html.Span(f"{label}: t={value}s"),
         ])
-    items = [chip("Fault Injected", t_inject, "#ffb703")]
+    items = [chip("Fault Injected", t_inject, "#d9a74f")]
     if t_detect is not None:
-        items.insert(1, chip("AI Detection", t_detect, "#2a9d8f"))
-    items.append(chip("Failure", t_fail, "#e63946"))
+        items.insert(1, chip("AI Detection", t_detect, "#8a9a5b"))
+    items.append(chip("Failure", t_fail, "#d9735b"))
     return items
 
 
@@ -1927,30 +1927,30 @@ def cb_playback_tick(n_intervals, store):
     new_store.update({"index": idx, "playing": not finished})
 
     # ---- 9 graphs (3 tabs) ----
-    thr_current = [(lim["warning"], "#ffb703", f"Warning {lim['warning']:.0f}A"),
-                   (lim["critical"], "#e63946", f"Critical {lim['critical']:.0f}A")]
-    thr_vib = [(lim["vib_base"] * 2.5, "#ffb703", "Warning"),
-               (lim["vib_base"] * 4, "#e63946", "Critical")]
-    thr_temp = [(lim["temp_base"] + 15, "#ffb703", "Warning"),
-                (lim["temp_base"] + 35, "#e63946", "Critical")]
+    thr_current = [(lim["warning"], "#d9a74f", f"Warning {lim['warning']:.0f}A"),
+                   (lim["critical"], "#d9735b", f"Critical {lim['critical']:.0f}A")]
+    thr_vib = [(lim["vib_base"] * 2.5, "#d9a74f", "Warning"),
+               (lim["vib_base"] * 4, "#d9735b", "Critical")]
+    thr_temp = [(lim["temp_base"] + 15, "#d9a74f", "Warning"),
+                (lim["temp_base"] + 35, "#d9735b", "Critical")]
 
     figs = [
         build_param_figure(window, ["current_a", "current"], "⚡ Current (A)", "A",
-                           "#00b4d8", thr_current),
+                           "#c98b5e", thr_current),
         build_param_figure(window, ["voltage_v", "voltage"], "🔌 Voltage (V)", "V",
-                           "#f4a261"),
+                           "#e2b183"),
         build_param_figure(window, ["power_w", "power_kw", "power"], "🔋 Power (kW)",
-                           "kW", "#e76f51"),
-        build_param_figure(window, ["rpm"], "⚙️ RPM", "RPM", "#2a9d8f"),
+                           "kW", "#a4472f"),
+        build_param_figure(window, ["rpm"], "⚙️ RPM", "RPM", "#8a9a5b"),
         build_param_figure(window, ["vibration_rms_g", "vibration_g", "vib_rms"],
-                           "📳 Vibration (g)", "g", "#e63946", thr_vib),
+                           "📳 Vibration (g)", "g", "#d9735b", thr_vib),
         build_param_figure(window, ["temp_c", "temperature", "temp"],
-                           "🌡️ Temperature (°C)", "°C", "#ffb703", thr_temp),
+                           "🌡️ Temperature (°C)", "°C", "#d9a74f", thr_temp),
         build_param_figure(window, ["energy_wh", "energy"], "⚡ Energy (Wh)", "Wh",
-                           "#8ecae6"),
-        build_param_figure(window, ["oee_pct", "oee"], "📊 OEE (%)", "%", "#00cc96"),
+                           "#d2a679"),
+        build_param_figure(window, ["oee_pct", "oee"], "📊 OEE (%)", "%", "#8a9a5b"),
         build_param_figure(window, ["units_produced", "units"], "📦 Units", "units",
-                           "#ffa15a"),
+                           "#c98b5e"),
     ]
 
     return (new_store, finished, btn_phase_b, btn_comparison, btn_run_another,
@@ -2083,7 +2083,7 @@ FAULT_LOCATION = {
     "speed_droop": "Drive Belt",
 }
 
-STATUS_COLORS = {"normal": "#2a9d8f", "warning": "#ffb703", "critical": "#e63946"}
+STATUS_COLORS = {"normal": "#8a9a5b", "warning": "#d9a74f", "critical": "#d9735b"}
 STATUS_TEXT = {"normal": "text-success", "warning": "text-warning", "critical": "text-danger"}
 STATUS_ICON = {"normal": "🟢", "warning": "🟡", "critical": "🔴"}
 
@@ -2179,7 +2179,7 @@ def _graph_col(gid, title):
     ], width=4)
 
 
-def build_param_figure(window, keys, title, y_title, color="#00b4d8",
+def build_param_figure(window, keys, title, y_title, color="#c98b5e",
                        thresholds=None):
     """Single-parameter graph for the elapsed window + optional threshold lines."""
     fig = go.Figure()
@@ -2208,10 +2208,10 @@ def build_param_figure(window, keys, title, y_title, color="#00b4d8",
 
 def build_machine_viz(status, machine_name, fault_location, phase):
     """200x200 SVG digital twin (motor drum + fault marker)."""
-    color = STATUS_COLORS.get(status, "#2a9d8f")
+    color = STATUS_COLORS.get(status, "#8a9a5b")
     label = STATUS_ICON.get(status, "🟢") + " " + status.upper()
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-  <rect x="0" y="0" width="200" height="200" rx="14" fill="#111820"/>
+  <rect x="0" y="0" width="200" height="200" rx="14" fill="#1b1916"/>
   <circle cx="100" cy="92" r="62" fill="none" stroke="{color}" stroke-width="5" opacity="0.85"/>
   <circle cx="100" cy="92" r="46" fill="{color}" opacity="0.16"/>
   <circle cx="100" cy="92" r="22" fill="none" stroke="{color}" stroke-width="3"/>
@@ -2220,7 +2220,7 @@ def build_machine_viz(status, machine_name, fault_location, phase):
   <circle cx="151" cy="42" r="8" fill="{color}" opacity="0.95"/>
   <circle cx="151" cy="42" r="15" fill="none" stroke="{color}" stroke-width="2" opacity="0.6"/>
   <text x="151" y="20" font-size="10" fill="{color}" text-anchor="middle" font-family="Arial">FAULT</text>
-  <text x="100" y="170" font-size="10" fill="#cbd5e1" text-anchor="middle" font-family="Arial">{phase}</text>
+  <text x="100" y="170" font-size="10" fill="#b6a994" text-anchor="middle" font-family="Arial">{phase}</text>
   <text x="100" y="185" font-size="9" fill="{color}" text-anchor="middle" font-family="Arial">{label} · {fault_location}</text>
 </svg>"""
     return html.Div([
@@ -2333,7 +2333,7 @@ def build_comparison_ui(report):
     cost_fig = go.Figure(go.Bar(
         x=["Without PRIME-Factory", "With PRIME-Factory", "Savings"],
         y=[w["total_loss_egp"], p["total_loss_egp"], fin["total_savings_egp"]],
-        marker_color=["#e63946", "#2a9d8f", "#90be6d"],
+        marker_color=["#d9735b", "#8a9a5b", "#a8b57a"],
         text=[f"{w['total_loss_egp']:,.0f} EGP",
               f"{p['total_loss_egp']:,.0f} EGP",
               f"{fin['total_savings_egp']:,.0f} EGP"],
@@ -2349,11 +2349,11 @@ def build_comparison_ui(report):
         go.Bar(name="Without PF", x=cats,
                y=[w["downtime_cost_egp"], w["energy_waste_egp"],
                   w["scrap_cost_egp"], w["repair_cost_egp"]],
-               marker_color="#e63946"),
+               marker_color="#d9735b"),
         go.Bar(name="With PF", x=cats,
                y=[p["downtime_cost_egp"], p["energy_waste_egp"],
                   p["scrap_cost_egp"], p["repair_cost_egp"]],
-               marker_color="#2a9d8f"),
+               marker_color="#8a9a5b"),
     ])
     breakdown.update_layout(title="🔍 Loss Breakdown", barmode="group",
                             template="plotly_dark",
@@ -2365,7 +2365,7 @@ def build_comparison_ui(report):
         x=[w["detection_time_min"], p["detection_time_min"]],
         y=["Without PF", "With PF"],
         orientation="h",
-        marker_color=["#e63946", "#2a9d8f"],
+        marker_color=["#d9735b", "#8a9a5b"],
         text=[f"{w['detection_time_min']:.0f} min", f"{p['detection_time_min']:.0f} min"],
         textposition="outside",
     ))

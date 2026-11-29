@@ -457,3 +457,23 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - `test_health_strip.py`: MQTT tones (good/bad/warn), freshness tones, sensor 4/4 vs 3/4, cache saved/error/stale, full 10-value callback payload ordering, and `PreventUpdate` outside `/real` all passed.
 - Browser on `/real`: strip rendered above `#real-tabs`; pills showed `🔴 OFFLINE / No data received yet / Sensors: waiting… / Cache: waiting… / Last update: —` while the ESP was offline; text and CSS classes matched correctly after fixing the output order; no console errors.
 - Dashboard restarted on port 8050; HTTP 200 on `/real`.
+
+---
+
+## 17) Ground palette — colours only (2026-11-29)
+
+### Request
+- User asked to develop the platform design/colours, chose the **Ground Fashion** direction from a four-theme preview, then explicitly requested **colours only** — no structural change.
+
+### Palette
+- Charcoal background `#1B1916`, surface `#26221D`, raised surface `#312B24`, border `#41392F`.
+- Text `#F3ECE1`, muted `#B6A994`, clay primary `#C98B5E`, olive success `#8A9A5B`, sand warning `#D9A74F`, terracotta danger `#D9735B`, sand info `#D2A679`.
+
+### Implementation
+- `app.py`: `COLORS` tokens and all chart-series / threshold / status / table / digital-twin SVG colours moved to the same warm palette; no callback, layout or protocol edits.
+- `assets/custom.css`: `--pf-*` variables plus every previously hardcoded slate/teal shade (buttons, badges, tab states, health pills, motor state pill, focus rings, reading cards, toasts) rewritten to Ground equivalents. Print/PDF white-page rules intentionally unchanged.
+- `PROJECT-REFERENCE.html` / PDF: documents the new palette; the historical `docs/Software-Constitution` snapshot is left untouched as a record.
+
+### Verification
+- `py_compile app.py` OK; `test_health_strip.py` OK.
+- Dashboard restarted; `/real` HTTP 200. Browser computed styles: body background `rgb(27,25,22)`, text `rgb(243,236,225)`, no console errors.

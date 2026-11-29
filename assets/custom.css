@@ -1,8 +1,8 @@
 /* PRIME-Factory — Simulation Mode UX polish */
 
 .kpi-card {
-  background: #161d26;
-  border: 1px solid #263241;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
   min-width: 0;
 }
 
@@ -68,11 +68,11 @@
   z-index: 2000;
   min-width: 280px;
   max-width: 380px;
-  background: #e63946;
+  background: var(--pf-danger);
   color: #ffffff;
   padding: 12px 16px;
   border-radius: 10px;
-  border-left: 6px solid #ffd166;
+  border-left: 6px solid var(--pf-warning);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   animation: pfToast 5s ease forwards;
 }
@@ -85,13 +85,13 @@
 }
 
 .nav-tabs .nav-link {
-  color: #9aa7b4;
+  color: var(--pf-muted);
 }
 
 .nav-tabs .nav-link.active {
-  color: #ffffff;
-  background-color: #1d2733;
-  border-color: #2c3a4a;
+  color: var(--pf-text);
+  background-color: var(--pf-surface-alt);
+  border-color: var(--pf-border);
 }
 
 /* Real Mode: top navigation stays visible while scrolling */
@@ -100,8 +100,8 @@
   top: 0;
   z-index: 1030;
   padding: 0.75rem 0;
-  background: #161d26;
-  border-bottom: 1px solid #263241;
+  background: var(--pf-surface);
+  border-bottom: 1px solid var(--pf-border);
 }
 
 .real-top-tabs {
@@ -109,25 +109,25 @@
   top: 78px;
   z-index: 1029;
   padding: 0.25rem 0;
-  background: #161d26;
-  border-bottom: 1px solid #263241;
+  background: var(--pf-surface);
+  border-bottom: 1px solid var(--pf-border);
 }
 
 /* ============================================================
-   Professional palette — calm slate + teal, easy on the eyes
+   Ground palette — warm clay, sand and olive on charcoal
    ============================================================ */
 :root {
-  --pf-bg: #0f172a;
-  --pf-surface: #1e293b;
-  --pf-surface-alt: #273449;
-  --pf-border: #334155;
-  --pf-text: #e2e8f0;
-  --pf-muted: #94a3b8;
-  --pf-primary: #38bdf8;
-  --pf-success: #34d399;
-  --pf-warning: #fbbf24;
-  --pf-danger: #f87171;
-  --pf-info: #22d3ee;
+  --pf-bg: #1b1916;
+  --pf-surface: #26221d;
+  --pf-surface-alt: #312b24;
+  --pf-border: #41392f;
+  --pf-text: #f3ece1;
+  --pf-muted: #b6a994;
+  --pf-primary: #c98b5e;
+  --pf-success: #8a9a5b;
+  --pf-warning: #d9a74f;
+  --pf-danger: #d9735b;
+  --pf-info: #d2a679;
 }
 
 html,
@@ -177,27 +177,27 @@ small.text-muted { color: var(--pf-muted) !important; }
 .btn-primary {
   background-color: var(--pf-primary) !important;
   border-color: var(--pf-primary) !important;
-  color: #082f49 !important;
+  color: #1b1916 !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: #7dd3fc !important;
-  border-color: #7dd3fc !important;
-  color: #082f49 !important;
+  background-color: #e2b183 !important;
+  border-color: #e2b183 !important;
+  color: #1b1916 !important;
 }
 
 .btn-success {
   background-color: var(--pf-success) !important;
   border-color: var(--pf-success) !important;
-  color: #052e24 !important;
+  color: #1b1916 !important;
 }
 
 .btn-success:hover,
 .btn-success:focus {
-  background-color: #6ee7b7 !important;
-  border-color: #6ee7b7 !important;
-  color: #052e24 !important;
+  background-color: #a8b57a !important;
+  border-color: #a8b57a !important;
+  color: #1b1916 !important;
 }
 
 .btn-secondary {
@@ -208,43 +208,43 @@ small.text-muted { color: var(--pf-muted) !important; }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
-  background-color: #34445c !important;
-  border-color: #475569 !important;
-  color: #ffffff !important;
+  background-color: #3d352c !important;
+  border-color: #574a3d !important;
+  color: var(--pf-text) !important;
 }
 
 .btn-info {
   background-color: var(--pf-info) !important;
   border-color: var(--pf-info) !important;
-  color: #083344 !important;
+  color: #1b1916 !important;
 }
 
 .btn-warning {
   background-color: var(--pf-warning) !important;
   border-color: var(--pf-warning) !important;
-  color: #3b2500 !important;
+  color: #1b1916 !important;
 }
 
 .btn-danger {
   background-color: var(--pf-danger) !important;
   border-color: var(--pf-danger) !important;
-  color: #450a0a !important;
+  color: #1b1916 !important;
 }
 
 /* Status badges */
 .badge.bg-danger {
-  background-color: #7f1d1d !important;
-  color: #fecaca !important;
+  background-color: #6d2f24 !important;
+  color: #f0a795 !important;
 }
 
 .badge.bg-success {
-  background-color: #065f46 !important;
-  color: #a7f3d0 !important;
+  background-color: #4f6f52 !important;
+  color: #c2d19e !important;
 }
 
 .badge.bg-warning {
-  background-color: #78350f !important;
-  color: #fde68a !important;
+  background-color: #6b4d1f !important;
+  color: #f0cf8a !important;
 }
 
 /* Top navigation */
@@ -292,7 +292,7 @@ small.text-muted { color: var(--pf-muted) !important; }
   background-color: var(--pf-surface-alt) !important;
   color: var(--pf-text) !important;
   border-color: var(--pf-primary) !important;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(201, 139, 94, 0.22) !important;
 }
 
 .progress-bar.bg-success {
@@ -424,13 +424,13 @@ small.text-muted { color: var(--pf-muted) !important; }
 }
 
 .motor-state-pill.stop {
-  background-color: #334155;
-  color: #cbd5e1;
+  background-color: var(--pf-border);
+  color: var(--pf-muted);
 }
 
 .motor-state-pill.run {
-  background-color: #0f766e;
-  color: #ccfbf1;
+  background-color: #4f6f52;
+  color: #e6efd8;
 }
 
 /* PRIME-Factory — Real Mode system health strip */
@@ -464,33 +464,33 @@ small.text-muted { color: var(--pf-muted) !important; }
 }
 
 .health-pill.good {
-  background-color: rgba(13, 148, 136, 0.16);
-  border-color: #0f766e;
-  color: #5eead4;
+  background-color: rgba(138, 154, 91, 0.16);
+  border-color: #8a9a5b;
+  color: #c2d19e;
 }
 
 .health-pill.warn {
-  background-color: rgba(217, 119, 6, 0.16);
-  border-color: #b45309;
-  color: #fcd34d;
+  background-color: rgba(217, 167, 79, 0.16);
+  border-color: #b8862f;
+  color: #f0cf8a;
 }
 
 .health-pill.bad {
-  background-color: rgba(220, 38, 38, 0.16);
-  border-color: #b91c1c;
-  color: #fca5a5;
+  background-color: rgba(217, 115, 91, 0.16);
+  border-color: #a4472f;
+  color: #f0a795;
 }
 
 .health-pill.muted {
-  background-color: rgba(100, 116, 139, 0.14);
-  border-color: #475569;
-  color: #94a3b8;
+  background-color: rgba(182, 169, 148, 0.14);
+  border-color: #574a3d;
+  color: #b6a994;
 }
 
 .health-pill.neutral {
-  background-color: rgba(148, 163, 184, 0.10);
-  border-color: #475569;
-  color: #cbd5e1;
+  background-color: rgba(243, 236, 225, 0.10);
+  border-color: #574a3d;
+  color: #e8ddcd;
 }
 
 @media (max-width: 576px) {

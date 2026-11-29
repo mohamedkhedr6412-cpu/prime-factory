@@ -23,7 +23,7 @@ subscribes via `backend/mqtt_subscriber.py` and stores readings in `data/factory
 
 **Real Mode navigation:** The Real Hardware Monitor is split into five top tabs: **Overview**, **Speed Control**, **Live Charts**, **Analytics** and **Energy Log**. The header with the MQTT badge and freshness hint stays pinned while scrolling. All panels remain mounted, so live updates, controls, CSV export and print/PDF keep working when switching tabs.
 
-**Visual style:** The dashboard uses a calm slate/teal palette with soft contrast for comfortable long viewing. On the Overview tab, the six live readings are stacked vertically — one labelled card per value — instead of a dense horizontal KPI row.
+**Visual style:** The dashboard uses a warm **Ground** palette — charcoal `#1B1916`, clay `#C98B5E`, sand `#E2B183`, olive `#8A9A5B` — with soft contrast for comfortable long viewing. Plotly charts, badges, buttons, health pills and the digital-twin SVG share the same tokens in `app.py` (`COLORS`) and `assets/custom.css` (`--pf-*`). Only colours changed; layout, tabs and controls are untouched. On the Overview tab, the six live readings are stacked vertically — one labelled card per value — instead of a dense horizontal KPI row.
 
 **Simulation Mode:** Focuses on the **Fertilizer Industry** (3 machines) and **Packaging Industry** (3 machines).
 Uses a sequential execution engine: Run "Without PRIME-Factory" → Finish → Run "With PRIME-Factory" → Finish → Display Dynamic Comparison Report.
