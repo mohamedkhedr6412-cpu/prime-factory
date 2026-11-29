@@ -111,6 +111,8 @@ mqtt_subscriber = MqttSubscriber()
 mqtt_subscriber.start()
 real_data_buffer = deque(maxlen=300)  # Last 300 seconds in memory
 last_buffered_timestamp = None  # Avoid appending the same MQTT reading twice
+last_cache_save_time = None  # For the Real Mode health strip
+last_cache_error = None      # For the Real Mode health strip
 
 # Calculator instances (Real Mode)
 mes_calc = MESCalculator()
@@ -314,6 +316,21 @@ def build_real_mode_layout():
                 )
             ], width=4)
         ], className="mb-4 real-page-header"),
+
+        # One-line system health summary: MQTT / data age / sensors / cache / time.
+        html.Div([
+            html.Span("SYSTEM HEALTH", className="health-label"),
+            html.Span(id="health-mqtt", children="🔌 MQTT: connecting…",
+                      className="health-pill muted"),
+            html.Span(id="health-freshness", children="⏱️ waiting for data…",
+                      className="health-pill muted"),
+            html.Span(id="health-sensors", children="🌡️ Sensors: waiting…",
+                      className="health-pill muted"),
+            html.Span(id="health-storage", children="💾 Cache: waiting…",
+                      className="health-pill muted"),
+            html.Span(id="health-updated", children="🕒 Last update: —",
+                      className="health-pill muted"),
+        ], id="health-strip", className="health-strip mb-3"),
 
         dcc.Tabs(
             id="real-tabs",
@@ -837,6 +854,83 @@ def _data_freshness_hint():
             "d-block text-warning mt-1")
 
 
+def _health_mqtt():
+    """MQTT pill: connection only, independent of telemetry age."""
+    text, badge_class = _mqtt_connection_badge()
+    if "success" in badge_class:
+        tone = "good"
+    elif "danger" in badge_class:
+        tone = "bad"
+    else:
+        tone = "warn"
+    return f"🔌 MQTT: {text}", tone
+
+
+def _health_freshness():
+    """Data-age pill: distinguishes live data from a stale sample."""
+    hint, hint_class = _data_freshness_hint()
+    if "success" in hint_class:
+        tone = "good"
+    elif "warning" in hint_class:
+        tone = "warn"
+    else:
+        tone = "muted"
+    return f"⏱️ {hint}", tone
+
+
+def _health_sensors():
+    """Show which telemetry channels are present; TEMP:NULL is marked explicitly."""
+    latest = mqtt_subscriber.get_latest()
+    if latest is None:
+        return "🌡️ Sensors: waiting…", "muted"
+    temp_ok = latest.temp_c is not None and latest.temp_c > 0
+    if temp_ok:
+        return "🌡️ Sensors 4/4 OK", "good"
+    return "🌡️ Sensors 3/4 • TEMP missing", "warn"
+
+
+def _health_storage():
+    """SQLite cache status from the last successful save in this process."""
+    if last_cache_error:
+        return "💾 Cache: save error", "bad"
+    if last_cache_save_time is None:
+        return "💾 Cache: waiting…", "muted"
+    age = (datetime.now() - last_cache_save_time).total_seconds()
+    if age > 30:
+        return f"💾 Cache: last save {int(age)}s ago", "warn"
+    return f"💾 Cache: saved {last_cache_save_time:%H:%M:%S}", "good"
+
+
+def _health_updated():
+    """Wall-clock time of the newest reading that the dashboard is showing."""
+    latest = mqtt_subscriber.get_latest()
+    if latest is None:
+        return "🕒 Last update: —", "muted"
+    return f"🕒 Last update: {latest.timestamp:%H:%M:%S}", "neutral"
+
+
+@callback(
+    [Output(f"health-{key}", "children") for key in
+     ("mqtt", "freshness", "sensors", "storage", "updated")] +
+    [Output(f"health-{key}", "className") for key in
+     ("mqtt", "freshness", "sensors", "storage", "updated")],
+    Input("url", "pathname"),
+    Input("interval-real", "n_intervals")
+)
+def update_health_strip(pathname, n):
+    """Refresh the one-line system health summary on every Real Mode tick."""
+    if pathname != "/real":
+        raise PreventUpdate
+    texts, classes = [], []
+    for check in (_health_mqtt, _health_freshness, _health_sensors,
+                  _health_storage, _health_updated):
+        text, tone = check()
+        texts.append(text)
+        classes.append(f"health-pill {tone}")
+    # Dash groups all children outputs first, then all className outputs.
+    return texts + classes
+
+
 @callback(
     [Output("real-pane-overview", "style"),
      Output("real-pane-control", "style"),
@@ -882,7 +976,7 @@ def update_real_kpis(pathname, n):
     if pathname != "/real":
         raise PreventUpdate
 
-    global last_buffered_timestamp
+    global last_buffered_timestamp, last_cache_save_time, last_cache_error
 
     status_text, status_class = _mqtt_connection_badge()
     freshness_hint, freshness_class = _data_freshness_hint()
@@ -894,7 +988,10 @@ def update_real_kpis(pathname, n):
         real_data_buffer.append(asdict(fresh))
         try:
             save_reading_to_cache(fresh)
+            last_cache_save_time = datetime.now()
+            last_cache_error = None
         except Exception as e:
+            last_cache_error = str(e)
             print(f"[RealMode] Cache save error: {e}")
         last_buffered_timestamp = fresh.timestamp
         mes_calc.update(fresh)

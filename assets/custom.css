@@ -432,3 +432,68 @@ small.text-muted { color: var(--pf-muted) !important; }
   background-color: #0f766e;
   color: #ccfbf1;
 }
+
+/* PRIME-Factory — Real Mode system health strip */
+.health-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  background-color: var(--pf-surface-alt);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+}
+
+.health-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--pf-muted);
+  margin-right: 0.15rem;
+}
+
+.health-pill {
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.health-pill.good {
+  background-color: rgba(13, 148, 136, 0.16);
+  border-color: #0f766e;
+  color: #5eead4;
+}
+
+.health-pill.warn {
+  background-color: rgba(217, 119, 6, 0.16);
+  border-color: #b45309;
+  color: #fcd34d;
+}
+
+.health-pill.bad {
+  background-color: rgba(220, 38, 38, 0.16);
+  border-color: #b91c1c;
+  color: #fca5a5;
+}
+
+.health-pill.muted {
+  background-color: rgba(100, 116, 139, 0.14);
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+.health-pill.neutral {
+  background-color: rgba(148, 163, 184, 0.10);
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+@media (max-width: 576px) {
+  .health-strip { gap: 0.35rem; }
+  .health-pill { font-size: 0.68rem; }
+}

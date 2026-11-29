@@ -428,3 +428,32 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Script switches parsed by PowerShell: default → `/real` with `FULL CONTROL` label; `-ReadOnly` → `/real?view=readonly` with `read-only` label.
 - Local dashboard still serves `HTTP 200` on both `/real` and `/real?view=readonly`. Browser check after callbacks settled: `#real-tab-control` has `display: block` on `/real` and `display: none` on the read-only link; server-side read-only command guard unchanged (`test_dash_control.py` OK).
 - No firmware, MQTT, SQLite or dashboard-layout change in this step.
+
+---
+
+## 16) System Health strip on Real Mode (2026-11-29)
+
+### Request
+- Add a one-line summary at the top of `/real` that answers "is the platform healthy?" without opening each tab. The user also asked what was meant by an "alerts centre": it is an in-app panel of timestamped threshold events, **not** a data centre or external server. This step implements only the status strip; the alert history remains a later idea.
+
+### Design
+- New `html.Div(id="health-strip")` directly under the Real Mode header, before `dcc.Tabs`. It contains a `SYSTEM HEALTH` label and five pills:
+  - `health-mqtt` — reuses `_mqtt_connection_badge()` (green/red/amber).
+  - `health-freshness` — reuses `_data_freshness_hint()` (live / last-reading age / no data).
+  - `health-sensors` — `Sensors 4/4 OK` when `temp_c > 0`, otherwise `Sensors 3/4 • TEMP missing` (`TEMP:NULL` arrives as the `0.0` placeholder); `waiting…` before the first packet.
+  - `health-storage` — global `last_cache_save_time` / `last_cache_error` set around `save_reading_to_cache()` in `update_real_kpis()`, so it reports saved / save error / last-save age.
+  - `health-updated` — wall-clock time of the newest displayed reading.
+- Tones: `good`, `warn`, `bad`, `muted`, `neutral`, styled in `assets/custom.css` with the existing `--pf-*` palette and a mobile-friendly wrap.
+- This is status only; it deliberately does **not** store alert history or open a WebSocket.
+
+### Platform
+- `app.py`: added globals `last_cache_save_time` and `last_cache_error`; `update_real_kpis()` now records successful/failed cache writes; helpers `_health_mqtt()`, `_health_freshness()`, `_health_sensors()`, `_health_storage()`, `_health_updated()` and a `update_health_strip()` callback on `url.pathname` + `interval-real.n_intervals`.
+- Dash multi-output ordering matters: the generated dependency string groups all five `children` outputs first, then all five `className` outputs, so the callback returns `texts + classes` (not interleaved pairs).
+- `assets/custom.css`: `.health-strip`, `.health-label`, `.health-pill` and tone classes added after the motor-card rules.
+- `README.md`: documents the strip and clarifies that it is status, not alert history.
+
+### Verification
+- `py_compile` on `app.py`: OK.
+- `test_health_strip.py`: MQTT tones (good/bad/warn), freshness tones, sensor 4/4 vs 3/4, cache saved/error/stale, full 10-value callback payload ordering, and `PreventUpdate` outside `/real` all passed.
+- Browser on `/real`: strip rendered above `#real-tabs`; pills showed `🔴 OFFLINE / No data received yet / Sensors: waiting… / Cache: waiting… / Last update: —` while the ESP was offline; text and CSS classes matched correctly after fixing the output order; no console errors.
+- Dashboard restarted on port 8050; HTTP 200 on `/real`.

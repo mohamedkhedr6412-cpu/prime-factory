@@ -159,7 +159,7 @@ $env:MQTT_HOST = "127.0.0.1"
 Then open: http://127.0.0.1:8050  
 For the no-typing version, just double-click the Desktop shortcut **PRIME-Factory** (see Quick Start above).
 
-**Real Mode:** Power the ESP32 gateway, click "Enter Real Mode". The badge shows the retained MQTT status (`ONLINE`/`OFFLINE`), and a small hint beside it says whether the KPI data is live or when the last packet arrived. Refresh any already-open Real Mode tab after updating the dashboard so it loads the new callback layout.
+**Real Mode:** Power the ESP32 gateway, click "Enter Real Mode". The badge shows the retained MQTT status (`ONLINE`/`OFFLINE`), and a small hint beside it says whether the KPI data is live or when the last packet arrived. The **System Health** strip directly under the header repeats MQTT/data status and adds sensor, cache and last-update pills. Refresh any already-open Real Mode tab after updating the dashboard so it loads the new callback layout.
 
 For speed control, re-upload both modified sketches. Keep the existing Arduino TX → level shifter → ESP **GPIO44 (`RXD2`)** wire exactly as before, and connect **GPIO17 (`TXD2`)** to Arduino RX (Pin 0). GPIO43 is UART0 TX for the ESP32-S3 Serial Monitor and must not be reused for the command link. Keep a common ground and disconnect the TX wire while uploading firmware over USB.
 **Simulation Mode:** Click "Enter Simulation Mode", select Industry → Equipment → Fault → Run Scenario.
@@ -173,6 +173,7 @@ For speed control, re-upload both modified sketches. Keep the existing Arduino T
 - Publishes speed commands to `prime-factory/control` (QoS 1, retained): `MODE:L|R,SPD:0..100`, with LOCAL/REMOTE selector, presets and custom value
 - Run/Stop buttons publish `MODE:R,SPD:<last>,RUN:1|0` only in REMOTE mode; LOCAL disables them and the hardware button remains active in both modes. Telemetry `RUN:0|1` drives the `status:RUNNING|IDLE` KPI
 - Overview has a **Motor State** SVG croquis in the right-hand column beside the stacked readings, scaled down to ~210 px (cooling fins, end bell, shaft, 4-blade fan, terminal box, base). It shows the static `motor_stopped.svg` / `STOPPED` for idle and switches to the animated `motor_running.svg` / `RUNNING` (spinning fan, motion arcs, current-flow hint) from the same `STATE` value. Graphics contain English-only labels; no firmware change was needed.
+- A **System Health** strip sits above the Real Mode tabs with five pills: MQTT link, data freshness, sensor channels (`TEMP:NULL` shown as 3/4 + warning), SQLite cache save status, and the newest reading's timestamp. It is status only — it does not store an alert history.
 - KPI cards show the newest reading every 1 second; the hint says `Live data • just now` or how many seconds ago the last packet arrived
 - Live charts (Current & Voltage, Vibration & Temperature) — last 60 seconds of fresh (≤5 s old) readings only
 - MES/EMS/PdM metrics calculated dynamically from live data (RPM/units-based values remain placeholders)
