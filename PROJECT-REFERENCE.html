@@ -348,6 +348,14 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>لم يتغير أي شيء في الواجهة أو قاعدة البيانات أو البروتوكولات أو الروابط العامة؛ الجسر بديل مؤقت عن نشر ESP عبر WiFi.</li>
 </ul>
 
+<h3>6.15 سكتش ESP مستقل للعرض بدون إنترنت (2026-11-29)</h3>
+<ul>
+  <li>ملف جديد كامل في <code>Project-coding/ESP-Main/project-auxiliary-usb/project-auxiliary-usb.ino</code> مخصص للعرض فقط: لا WiFi ولا MQTT إطلاقاً.</li>
+  <li>يحتفظ بنفس توصيل <code>Serial2</code> وتحليل الأردوينو وتمرير أوامر <code>MODE/RUN</code> وإعادة تأكيد REMOTE كل 5 ثوانٍ وسطر <code>[T]</code> على USB — الجسر هو الوحيد الذي ينشر MQTT.</li>
+  <li>السكتش الأصلي <code>project-auxiliary.ino</code> لم يُعدّل ويظل مسار WiFi/MQTT العادي. يكفي رفع أحدهما في كل مرة، فلا يوجد ناشران متنافسان حتى لو كانت الشبكة متاحة.</li>
+  <li>التشغيل: ارفع السكتش الجديد ثم <code>start-usb-demo.bat --port COM8 --mode esp</code> وافتح <code>http://127.0.0.1:8050/real</code>. نجح الكومبايل على <code>esp32:esp32:esp32s3</code>.</li>
+</ul>
+
 <div class='page-break'></div>
 
 <h2>7) سجل المشاكل والأخطاء وحلولها</h2>
@@ -377,6 +385,7 @@ Project-coding/                    # خارج GitHub اختيارياً
   <tr><td>20</td><td>إنذار الجهد عند 10.2V كان مبكراً.</td><td>العتبة القديمة 15% أقل من 12V.</td><td>≤9.0V والرجوع ≥10.2V بهستيريسس 1.2V.</td><td>Nano compile OK؛ ESP compile OK.</td></tr>
   <tr><td>21</td><td>قلت: كلمات زي LOCAL وREMOTE اختفت بعد تغيير اللون.</td><td>حاوية التطبيق <code>bg-dark text-light</code> كانت تفرض نص أبيض على بطاقات بيضاء.</td><td>قواعد CSS خاصة بالنص الثابت والعناوين والـ labels بلون داكن، والرمادي للنص المساعد.</td><td>فحص تباين لكل النصوص في /real و/ و/simulation: لا أبيض على أبيض.</td></tr>
   <tr><td>22</td><td>قلت: لازم نشغّل المنصة والـ ESP بدون WiFi في العرض.</td><td>ESP كان ينشر عبر WiFi فقط، والداشبورد يقرأ MQTT فقط.</td><td>جسر USB جديد ينشر نفس رسالة MQTT من كابل USB، مع سطر <code>[T]</code> واستقبال أوامر في سكتش ESP.</td><td>ESP compile OK؛ اختبار الجسر OK؛ التجربة العملية بالكابل على الدكتور.</td></tr>
+  <tr><td>23</td><td>قلت: وصّلت ESP بالكابل ولسه OFFLINE لحد ما فتحت الإنترنت.</td><td>البيانات كانت جاية من WiFi؛ الكابل لوحده لا يُقرأ من الداشبورد والجسر ماكانش شغال.</td><td>سكتش مستقل بدون WiFi/MQTT للعرض + تشغيل الجسر، مع قاعدة "ناشر واحد فقط".</td><td>Esp compile OK للسكتش الجديد؛ الجسر نشر <code>prime_usb_bridge</code> بنجاح.</td></tr>
 </table>
 
 <div class='page-break'></div>

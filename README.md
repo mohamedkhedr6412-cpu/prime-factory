@@ -77,6 +77,7 @@ Double-click **`start-usb-demo.bat`**. It starts Mosquitto (if needed), the dash
 - **Arduino source (fallback, no new firmware):** connect the Arduino Uno USB at 9600; the bridge auto-detects raw `V:` lines and sends commands directly to the Arduino.
 - Force a source with `start-usb-demo.bat --port COM5 --mode esp` (or `--mode arduino`). Close the **PRIME USB Bridge** window to stop; it publishes retained `OFFLINE`.
 - Only use one source at a time — the USB bridge and the ESP Wi-Fi path must not publish status simultaneously. The Cloudflare share link is not available in this mode; open `http://127.0.0.1:8050/real` locally.
+- **Dedicated offline firmware (recommended for a conflict-free demo):** flash `Project-coding/ESP-Main/project-auxiliary-usb/project-auxiliary-usb.ino` instead of the original sketch. It is a standalone copy with WiFi/MQTT removed completely: it only prints `[T] <Arduino line>` on USB and accepts commands from the bridge, so it can never compete with a WiFi publisher even if a network is present. The original `project-auxiliary.ino` stays unchanged and remains the LAN/WiFi + MQTT firmware — use it for normal operation. The dashboard, bridge, SQLite and protocol are identical for both firmwares.
 
 ---
 

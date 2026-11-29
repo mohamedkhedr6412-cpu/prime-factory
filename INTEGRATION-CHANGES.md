@@ -518,3 +518,20 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - `py_compile backend/usb_mqtt_bridge.py`: OK.
 - `test_usb_bridge.py`: Arduino line parsing (mA→A, TEMP:NULL→null, RUN→RUNNING/IDLE), JSON contract fields, and MQTT command write-back to USB all passed.
 - No ESP was attached to the PC during this step, so live USB hardware verification remains for the user with `start-usb-demo.bat`.
+
+---
+
+## 20) Dedicated offline ESP firmware (2026-11-29)
+
+### Request
+- User observed that connecting the ESP by USB still left the dashboard OFFLINE until Wi-Fi/internet was enabled, and asked for a **separate firmware file** for the ESP-to-platform path without internet.
+
+### Change
+- New standalone sketch: `Project-coding/ESP-Main/project-auxiliary-usb/project-auxiliary-usb.ino` (own folder so the Arduino sketch name matches the folder).
+- The original `project-auxiliary.ino` was **not modified** — it remains the LAN/Wi-Fi + MQTT firmware.
+- The offline firmware keeps the exact same Arduino `Serial2` wiring, telemetry parser, `MODE/RUN` forwarding, 5 s REMOTE re-confirm, low-voltage display and `[T] ` USB reprint. WiFi, `espMqttClient`, all MQTT callbacks, topic constants and all publishing code were removed. The monitor column shows `USB-LINK` instead of `PUBLISHED`/`NO MQTT`.
+- Result: the ESP can never publish over MQTT while the USB bridge is running, so there is a single publisher by construction — even if a Wi-Fi network happens to be available during the demo.
+
+### Verification
+- `arduino-cli compile --fqbn esp32:esp32:esp32s3 --quiet` → `COMPILE_EXIT=0`.
+- No change to `app.py`, `backend/`, dashboard layout, SQLite or the MQTT contract.
