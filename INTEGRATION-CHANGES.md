@@ -536,3 +536,8 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - `arduino-cli compile --fqbn esp32:esp32:esp32s3 --quiet` → `COMPILE_EXIT=0`.
 - No change to `app.py`, `backend/`, dashboard layout, SQLite or the MQTT contract.
 - Both sketches recompiled after the revert: original `project-auxiliary.ino` → `ORIG_COMPILE_EXIT=0`; new `project-auxiliary-usb.ino` → `NEW_COMPILE_EXIT=0`. No `[T]` / `readUsbCommand` / `usbCommand*` markers remain in the original sketch.
+
+### Root cause of the remaining OFFLINE (important for the demo)
+- After flashing the offline sketch the dashboard was still OFFLINE. COM8 showed only the ESP-ROM boot log and then silence — no sketch header and no `[T]` lines.
+- Cause: `USB CDC On Boot` was left at its default `Disabled` (`CDCOnBoot=default`). The app ran but USB serial output was never enabled, so the bridge had nothing to read and retained status stayed `OFFLINE`.
+- Fix: recompile/flash with `CDCOnBoot=cdc` (`Tools > USB CDC On Boot = Enabled` in Arduino IDE). Serial output then appeared: header + `[T] V:12.8,...`. Starting `backend/usb_mqtt_bridge.py --port COM8 --mode esp` published `device: prime_usb_bridge` and the dashboard showed `MQTT ONLINE`, `Live data • just now`, 12.8 V / 23.2 °C.
