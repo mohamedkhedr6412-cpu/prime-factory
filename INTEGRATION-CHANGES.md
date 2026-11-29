@@ -506,7 +506,7 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
   - **esp** — ESP32-S3 USB at 115200, new `[T] <raw Arduino line>` prefix;
   - **arduino** — Arduino Uno USB at 9600, raw `V:` lines (no firmware change needed).
 - New `start-usb-demo.bat`: starts local Mosquitto and Dash if absent, then the bridge. Optional `--port COMx` / `--mode esp|arduino`.
-- ESP sketch (`Project-coding/.../project-auxiliary.ino`) additions only: reprint the accepted Arduino line as `[T] ...` on Serial0, a `readUsbCommand()` function that accepts the unchanged `MODE:L|R,SPD:..[,RUN:0|1]` string on Serial0, and one call to it in `loop()`. The existing MQTT/Wi-Fi callback code was **not** refactored or altered.
+- ESP sketch (`Project-coding/.../project-auxiliary.ino`) additions only: reprint the accepted Arduino line as `[T] ...` on Serial0, a `readUsbCommand()` function that accepts the unchanged `MODE:L|R,SPD:..[,RUN:0|1]` string on Serial0, and one call to it in `loop()`. The existing MQTT/Wi-Fi callback code was **not** refactored or altered. (These additions were later reverted — see §20; they now live in the standalone offline sketch.)
 
 ### Why it is safe
 - The dashboard still only consumes MQTT; the bridge simply replaces the ESP's Wi-Fi publisher with a USB publisher for the demo.
@@ -528,10 +528,11 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 
 ### Change
 - New standalone sketch: `Project-coding/ESP-Main/project-auxiliary-usb/project-auxiliary-usb.ino` (own folder so the Arduino sketch name matches the folder).
-- The original `project-auxiliary.ino` was **not modified** — it remains the LAN/Wi-Fi + MQTT firmware.
+- The original `project-auxiliary.ino` was restored to its pre-USB-demo state: the §19 `[T]` reprint, `usbCommandBuffer` declarations, `readUsbCommand()` and its `loop()` call were removed. It is again the pure LAN/Wi-Fi + MQTT firmware.
 - The offline firmware keeps the exact same Arduino `Serial2` wiring, telemetry parser, `MODE/RUN` forwarding, 5 s REMOTE re-confirm, low-voltage display and `[T] ` USB reprint. WiFi, `espMqttClient`, all MQTT callbacks, topic constants and all publishing code were removed. The monitor column shows `USB-LINK` instead of `PUBLISHED`/`NO MQTT`.
 - Result: the ESP can never publish over MQTT while the USB bridge is running, so there is a single publisher by construction — even if a Wi-Fi network happens to be available during the demo.
 
 ### Verification
 - `arduino-cli compile --fqbn esp32:esp32:esp32s3 --quiet` → `COMPILE_EXIT=0`.
 - No change to `app.py`, `backend/`, dashboard layout, SQLite or the MQTT contract.
+- Both sketches recompiled after the revert: original `project-auxiliary.ino` → `ORIG_COMPILE_EXIT=0`; new `project-auxiliary-usb.ino` → `NEW_COMPILE_EXIT=0`. No `[T]` / `readUsbCommand` / `usbCommand*` markers remain in the original sketch.

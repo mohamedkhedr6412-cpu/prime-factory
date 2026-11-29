@@ -344,7 +344,7 @@ Project-coding/                    # خارج GitHub اختيارياً
 <ul>
   <li>للعرض أمام الدكتور بدون إنترنت ولا WiFi: ملف <code>start-usb-demo.bat</code> يشغّل Mosquitto والداشبورد ثم جسر <code>backend/usb_mqtt_bridge.py</code>.</li>
   <li>الجسر يقرأ سطر الأردوينو من كابل USB وينشر نفس رسالة MQTT <code>prime-factory/data</code> بجودة QoS 1، ويكتب أوامر <code>prime-factory/control</code> رجوعاً على نفس الكابل — لذلك السرعة وRun/Stop شغالين كما هم.</li>
-  <li>مصدر ESP (115200) يحتاج رفع سكتش ESP المحدَّث: يضيف سطر <code>[T]</code> واحد واستقبال أوامر من USB فقط، بدون تغيير مسار WiFi/MQTT القديم. مصدر الأردوينو المباشر (9600) لا يحتاج أي تحديث firmware.</li>
+  <li>مصدر ESP (115200) يحتاج رفع السكتش المستقل <code>project-auxiliary-usb.ino</code> (انظر 6.15) الذي يطبع سطر <code>[T]</code> ويستقبل الأوامر من USB بدون WiFi. السكتش الأصلي <code>project-auxiliary.ino</code> أُعيد إلى حالته الأصلية (WiFi/MQTT فقط). مصدر الأردوينو المباشر (9600) لا يحتاج أي تحديث firmware.</li>
   <li>لم يتغير أي شيء في الواجهة أو قاعدة البيانات أو البروتوكولات أو الروابط العامة؛ الجسر بديل مؤقت عن نشر ESP عبر WiFi.</li>
 </ul>
 
@@ -353,7 +353,8 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>ملف جديد كامل في <code>Project-coding/ESP-Main/project-auxiliary-usb/project-auxiliary-usb.ino</code> مخصص للعرض فقط: لا WiFi ولا MQTT إطلاقاً.</li>
   <li>يحتفظ بنفس توصيل <code>Serial2</code> وتحليل الأردوينو وتمرير أوامر <code>MODE/RUN</code> وإعادة تأكيد REMOTE كل 5 ثوانٍ وسطر <code>[T]</code> على USB — الجسر هو الوحيد الذي ينشر MQTT.</li>
   <li>السكتش الأصلي <code>project-auxiliary.ino</code> لم يُعدّل ويظل مسار WiFi/MQTT العادي. يكفي رفع أحدهما في كل مرة، فلا يوجد ناشران متنافسان حتى لو كانت الشبكة متاحة.</li>
-  <li>التشغيل: ارفع السكتش الجديد ثم <code>start-usb-demo.bat --port COM8 --mode esp</code> وافتح <code>http://127.0.0.1:8050/real</code>. نجح الكومبايل على <code>esp32:esp32:esp32s3</code>.</li>
+  <li>التشغيل: ارفع السكتش الجديد ثم <code>start-usb-demo.bat --port COM8 --mode esp</code> وافتح <code>http://127.0.0.1:8050/real</code>.</li>
+  <li>أُعيد السكتش الأصلي إلى ما قبل إضافة USB (لا <code>[T]</code> ولا <code>readUsbCommand</code>)، وكومبايل الملفين نجح على <code>esp32:esp32:esp32s3</code>.</li>
 </ul>
 
 <div class='page-break'></div>
