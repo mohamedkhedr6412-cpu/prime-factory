@@ -359,6 +359,14 @@ Project-coding/                    # خارج GitHub اختيارياً
   <li>بعد كل إعادة رفع لازم تشغّل الجسر من جديد: إغلاق نافذة الجسر يحرّر COM8 للـ IDE لكنه ينشر <code>OFFLINE</code> محفوظاً (retained)، ووجود أسطر <code>[T]</code> وحده لا يكفي. أعد تشغيل <code>start-usb-demo.bat --port COM8 --mode esp</code> بعد الرفع لترجع المنصة ONLINE.</li>
 </ul>
 
+<h3>6.16 تشغيل سريع للمنصة بدون إنترنت (2026-11-29)</h3>
+<ul>
+  <li>ملف جديد في مجلد المشروع: <code>start-offline-fast.bat</code> — بيانات مزدوجة shortcut على Desktop باسم <code>PRIME OFFLINE START</code>.</li>
+  <li>يشغّل Mosquitto فقط لو المنفذ 1883 حر، والداشبورد فقط لو 8050 حر، ثم جسر واحد على <code>COM8</code> بصيغة <code>--mode esp</code>، ويفتح <code>http://127.0.0.1:8050/real</code> تلقائياً.</li>
+  <li>بيتأكد إن مفيش جسر شغال قبل ما يبدأ واحد جديد — فمفيش ناشرين مكررين. لو احتجت منفذ تاني: <code>start-offline-fast.bat COM5</code>.</li>
+  <li>بعد أي إعادة رفع للسكتش شغّل الملف تاني (أو الـ shortcut) عشان الجسر يرجع ينشر؛ السكتش لوحده مش كافي.</li>
+</ul>
+
 <div class='page-break'></div>
 
 <h2>7) سجل المشاكل والأخطاء وحلولها</h2>

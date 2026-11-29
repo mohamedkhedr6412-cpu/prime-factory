@@ -542,3 +542,23 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 - Cause: `USB CDC On Boot` was left at its default `Disabled` (`CDCOnBoot=default`). The app ran but USB serial output was never enabled, so the bridge had nothing to read and retained status stayed `OFFLINE`.
 - Fix: recompile/flash with `CDCOnBoot=cdc` (`Tools > USB CDC On Boot = Enabled` in Arduino IDE). Serial output then appeared: header + `[T] V:12.8,...`. Starting `backend/usb_mqtt_bridge.py --port COM8 --mode esp` published `device: prime_usb_bridge` and the dashboard showed `MQTT ONLINE`, `Live data • just now`, 12.8 V / 23.2 °C.
 - Follow-up: after the user re-flashed with CDC enabled, COM8 correctly printed `[T]` lines but the dashboard was OFFLINE again because the bridge had been closed to free COM8 for the IDE. Retained `prime-factory/status` was `OFFLINE`. Restarting the bridge restored ONLINE (`12.6 V / 23.1 °C`). Documented rule: **the bridge must be restarted after every re-flash**; the sketch alone does not publish MQTT.
+
+---
+
+## 21) One-click offline start (2026-11-29)
+
+### Request
+- User asked for a **quick way to start the whole platform in offline mode** after repeatedly hitting the "bridge closed for flashing → OFFLINE" problem.
+
+### Change
+- New additive launcher `start-offline-fast.bat` in the repo root (no change to `app.py`, `backend/`, `start-usb-demo.bat`, SQLite or firmware):
+  - starts Mosquitto only if port 1883 is free;
+  - starts the dashboard only if port 8050 is free;
+  - checks for an existing `usb_mqtt_bridge.py` process before starting one, then starts `backend/usb_mqtt_bridge.py --port COM8 --mode esp` (first CLI argument can override the port);
+  - opens `http://127.0.0.1:8050/real` automatically;
+  - prints a reminder that the bridge must be restarted after each ESP re-flash.
+- A `PRIME OFFLINE START` desktop shortcut was created on this machine pointing at the new batch file. It is a local convenience only; the repository contains the `.bat`.
+
+### Verification
+- Ran the batch from a fully stopped state: broker already up, dashboard already up, bridge started as `device: prime_usb_bridge`; retained `prime-factory/status` became `ONLINE` with fresh `12.6 V / 23.1 °C` data.
+- Ran it a second time: output was `MQTT broker already running` / `Dashboard already running` / `USB bridge already running` — no duplicate publisher, status stayed `ONLINE`.

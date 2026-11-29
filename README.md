@@ -73,6 +73,8 @@ The script checks/starts the dashboard and tunnel, waits for the public URL, wri
 
 Double-click **`start-usb-demo.bat`**. It starts Mosquitto (if needed), the dashboard, and a new `backend/usb_mqtt_bridge.py` process. The bridge reads telemetry from USB serial and publishes the **same** `prime-factory/data` JSON contract the ESP normally sends over Wi-Fi; dashboard commands on `prime-factory/control` are written back to the same cable. `app.py`, the MQTT subscriber, SQLite and every existing feature are unchanged.
 
+**Fastest option:** double-click **`start-offline-fast.bat`** (or the `PRIME OFFLINE START` shortcut on the Desktop). It starts only what is missing, launches one bridge on `COM8` in `--mode esp`, and opens `http://127.0.0.1:8050/real` automatically. Run it again after every ESP re-flash; it detects the bridge is already running and will not start a duplicate. Pass a different port as the first argument if needed (`start-offline-fast.bat COM5`).
+
 - **ESP source (recommended for the demo):** flash the dedicated offline firmware described below (`project-auxiliary-usb.ino`). Connect the ESP to the laptop with USB; the Arduino stays wired to the ESP on `Serial2` as before. The bridge auto-detects the port at 115200.
 - **Arduino source (fallback, no new firmware):** connect the Arduino Uno USB at 9600; the bridge auto-detects raw `V:` lines and sends commands directly to the Arduino.
 - Force a source with `start-usb-demo.bat --port COM5 --mode esp` (or `--mode arduino`). Close the **PRIME USB Bridge** window to stop; it publishes retained `OFFLINE`.
