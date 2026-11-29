@@ -477,3 +477,18 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 ### Verification
 - `py_compile app.py` OK; `test_health_strip.py` OK.
 - Dashboard restarted; `/real` HTTP 200. Browser computed styles: body background `rgb(245,242,236)`, text `rgb(43,41,38)`, primary button `rgb(168,85,63)` with white text, no console errors.
+
+---
+
+## 18) Hidden labels after switching to the light palette (2026-11-29)
+
+### Problem
+- User reported that fixed phrases such as **LOCAL (potentiometer)** / **REMOTE (dashboard)** and several headings "disappeared".
+- The app shell still carries Bootstrap `bg-dark text-light`. Bootstrap kept forcing `color: #fff` on cards that were now white, so white text sat on a white background. Restarting or hard-refreshing alone did not help.
+
+### Fix
+- `assets/custom.css`: added scoped overrides for `.bg-dark` containers, `.card`, `.card-body`, `label`, `.form-label`, `.form-check-label`, headings and `p` to use `--pf-text` (dark) with `!important`; muted helper text uses `--pf-muted`. Semantic classes (`text-danger`, health pills, buttons) keep their own colours.
+- No Python, layout or firmware change.
+
+### Verification
+- Browser scan of every visible text node computed its colour and nearest opaque background and checked contrast on `/real`, `/` and `/simulation`: no white-on-white text remained; `LOCAL`/`REMOTE`/`Run time`/`Speed Control` now resolve to `rgb(43,41,38)` or `rgb(111,106,96)` on white. No console errors.

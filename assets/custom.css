@@ -143,6 +143,27 @@ body {
 }
 
 .text-light { color: var(--pf-text) !important; }
+
+/* Light theme: Bootstrap's .bg-dark/.text-light used to force white text.
+   Fixed labels, headings and card copy must stay dark on the new white cards. */
+.bg-dark,
+.bg-dark .card,
+.bg-dark .card-body,
+.bg-dark label,
+.bg-dark .form-label,
+.bg-dark .form-check-label,
+.bg-dark h1, .bg-dark h2, .bg-dark h3,
+.bg-dark h4, .bg-dark h5, .bg-dark h6,
+.bg-dark p {
+  color: var(--pf-text) !important;
+}
+
+.bg-dark .text-muted,
+.bg-dark small.text-muted,
+.bg-dark .form-text {
+  color: var(--pf-muted) !important;
+}
+
 .text-muted,
 small.text-muted { color: var(--pf-muted) !important; }
 .text-danger { color: var(--pf-danger) !important; }
