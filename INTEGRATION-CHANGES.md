@@ -460,20 +460,20 @@ Problem: readings reached the dashboard only every ~46–54 s. The Dash polls ev
 
 ---
 
-## 17) Ground palette — colours only (2026-11-29)
+## 17) Light Studio / terracotta palette — colours only (2026-11-29)
 
 ### Request
-- User asked to develop the platform design/colours, chose the **Ground Fashion** direction from a four-theme preview, then explicitly requested **colours only** — no structural change.
+- User asked to develop the platform design/colours, compared four mock-ups, first asked for **colours only**, then chose the **light / terracotta** option (preview #4, Light Studio). An intermediate dark Ground palette was committed locally but superseded by this final choice; no layout, tab or control was ever changed.
 
 ### Palette
-- Charcoal background `#1B1916`, surface `#26221D`, raised surface `#312B24`, border `#41392F`.
-- Text `#F3ECE1`, muted `#B6A994`, clay primary `#C98B5E`, olive success `#8A9A5B`, sand warning `#D9A74F`, terracotta danger `#D9735B`, sand info `#D2A679`.
+- Ivory background `#F5F2EC`, white cards `#FFFFFF`, raised surface `#EFE9DF`, border `#DED7CD`.
+- Text `#2B2926`, muted `#6F6A60`, terracotta primary `#A8553F`, olive success `#4F6F52`, ochre warning `#B7791F`, brick danger `#B3462F`, brown info `#8C6A4F`.
 
 ### Implementation
-- `app.py`: `COLORS` tokens and all chart-series / threshold / status / table / digital-twin SVG colours moved to the same warm palette; no callback, layout or protocol edits.
-- `assets/custom.css`: `--pf-*` variables plus every previously hardcoded slate/teal shade (buttons, badges, tab states, health pills, motor state pill, focus rings, reading cards, toasts) rewritten to Ground equivalents. Print/PDF white-page rules intentionally unchanged.
-- `PROJECT-REFERENCE.html` / PDF: documents the new palette; the historical `docs/Software-Constitution` snapshot is left untouched as a record.
+- `app.py`: `COLORS` tokens, every chart-series / threshold / status / table / digital-twin SVG colour moved to the palette; Plotly templates changed from `plotly_dark` to `plotly_white` so axes and grids stay readable on light cards. No callback, layout or protocol edits.
+- `assets/custom.css`: `--pf-*` variables plus all previously hardcoded slate/teal/dark-ground shades (buttons, badges, tab states, health pills, motor state pill, focus rings, reading cards, toasts) rewritten with light equivalents and dark-on-light text where needed. Print/PDF white-page rules unchanged.
+- `PROJECT-REFERENCE.html` / PDF: documents the final palette; the historical `docs/Software-Constitution` snapshot is left untouched as a record.
 
 ### Verification
 - `py_compile app.py` OK; `test_health_strip.py` OK.
-- Dashboard restarted; `/real` HTTP 200. Browser computed styles: body background `rgb(27,25,22)`, text `rgb(243,236,225)`, no console errors.
+- Dashboard restarted; `/real` HTTP 200. Browser computed styles: body background `rgb(245,242,236)`, text `rgb(43,41,38)`, primary button `rgb(168,85,63)` with white text, no console errors.

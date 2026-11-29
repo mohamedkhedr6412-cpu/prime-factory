@@ -114,20 +114,20 @@
 }
 
 /* ============================================================
-   Ground palette — warm clay, sand and olive on charcoal
+   Light Studio palette — ivory, terracotta and olive
    ============================================================ */
 :root {
-  --pf-bg: #1b1916;
-  --pf-surface: #26221d;
-  --pf-surface-alt: #312b24;
-  --pf-border: #41392f;
-  --pf-text: #f3ece1;
-  --pf-muted: #b6a994;
-  --pf-primary: #c98b5e;
-  --pf-success: #8a9a5b;
-  --pf-warning: #d9a74f;
-  --pf-danger: #d9735b;
-  --pf-info: #d2a679;
+  --pf-bg: #f5f2ec;
+  --pf-surface: #ffffff;
+  --pf-surface-alt: #efe9df;
+  --pf-border: #ded7cd;
+  --pf-text: #2b2926;
+  --pf-muted: #6f6a60;
+  --pf-primary: #a8553f;
+  --pf-success: #4f6f52;
+  --pf-warning: #b7791f;
+  --pf-danger: #b3462f;
+  --pf-info: #8c6a4f;
 }
 
 html,
@@ -177,27 +177,27 @@ small.text-muted { color: var(--pf-muted) !important; }
 .btn-primary {
   background-color: var(--pf-primary) !important;
   border-color: var(--pf-primary) !important;
-  color: #1b1916 !important;
+  color: #ffffff !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: #e2b183 !important;
-  border-color: #e2b183 !important;
-  color: #1b1916 !important;
+  background-color: #8c3f2e !important;
+  border-color: #8c3f2e !important;
+  color: #ffffff !important;
 }
 
 .btn-success {
   background-color: var(--pf-success) !important;
   border-color: var(--pf-success) !important;
-  color: #1b1916 !important;
+  color: #ffffff !important;
 }
 
 .btn-success:hover,
 .btn-success:focus {
-  background-color: #a8b57a !important;
-  border-color: #a8b57a !important;
-  color: #1b1916 !important;
+  background-color: #3d5c40 !important;
+  border-color: #3d5c40 !important;
+  color: #ffffff !important;
 }
 
 .btn-secondary {
@@ -208,43 +208,43 @@ small.text-muted { color: var(--pf-muted) !important; }
 
 .btn-secondary:hover,
 .btn-secondary:focus {
-  background-color: #3d352c !important;
-  border-color: #574a3d !important;
+  background-color: #ded7cd !important;
+  border-color: #c8bfb2 !important;
   color: var(--pf-text) !important;
 }
 
 .btn-info {
   background-color: var(--pf-info) !important;
   border-color: var(--pf-info) !important;
-  color: #1b1916 !important;
+  color: #ffffff !important;
 }
 
 .btn-warning {
   background-color: var(--pf-warning) !important;
   border-color: var(--pf-warning) !important;
-  color: #1b1916 !important;
+  color: #ffffff !important;
 }
 
 .btn-danger {
   background-color: var(--pf-danger) !important;
   border-color: var(--pf-danger) !important;
-  color: #1b1916 !important;
+  color: #ffffff !important;
 }
 
 /* Status badges */
 .badge.bg-danger {
-  background-color: #6d2f24 !important;
-  color: #f0a795 !important;
+  background-color: #f6ded9 !important;
+  color: #8c2f20 !important;
 }
 
 .badge.bg-success {
-  background-color: #4f6f52 !important;
-  color: #c2d19e !important;
+  background-color: #dfe9dc !important;
+  color: #3d5c40 !important;
 }
 
 .badge.bg-warning {
-  background-color: #6b4d1f !important;
-  color: #f0cf8a !important;
+  background-color: #f5e6c8 !important;
+  color: #7a5313 !important;
 }
 
 /* Top navigation */
@@ -292,7 +292,7 @@ small.text-muted { color: var(--pf-muted) !important; }
   background-color: var(--pf-surface-alt) !important;
   color: var(--pf-text) !important;
   border-color: var(--pf-primary) !important;
-  box-shadow: 0 0 0 2px rgba(201, 139, 94, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(168, 85, 63, 0.22) !important;
 }
 
 .progress-bar.bg-success {
@@ -429,8 +429,8 @@ small.text-muted { color: var(--pf-muted) !important; }
 }
 
 .motor-state-pill.run {
-  background-color: #4f6f52;
-  color: #e6efd8;
+  background-color: #dfe9dc;
+  color: #3d5c40;
 }
 
 /* PRIME-Factory — Real Mode system health strip */
@@ -464,33 +464,33 @@ small.text-muted { color: var(--pf-muted) !important; }
 }
 
 .health-pill.good {
-  background-color: rgba(138, 154, 91, 0.16);
-  border-color: #8a9a5b;
-  color: #c2d19e;
+  background-color: rgba(79, 111, 82, 0.14);
+  border-color: #4f6f52;
+  color: #3d5c40;
 }
 
 .health-pill.warn {
-  background-color: rgba(217, 167, 79, 0.16);
-  border-color: #b8862f;
-  color: #f0cf8a;
+  background-color: rgba(183, 121, 31, 0.14);
+  border-color: #b7791f;
+  color: #8a5a12;
 }
 
 .health-pill.bad {
-  background-color: rgba(217, 115, 91, 0.16);
-  border-color: #a4472f;
-  color: #f0a795;
+  background-color: rgba(179, 70, 47, 0.14);
+  border-color: #b3462f;
+  color: #8c2f20;
 }
 
 .health-pill.muted {
-  background-color: rgba(182, 169, 148, 0.14);
-  border-color: #574a3d;
-  color: #b6a994;
+  background-color: rgba(111, 106, 96, 0.12);
+  border-color: #c8bfb2;
+  color: #6f6a60;
 }
 
 .health-pill.neutral {
-  background-color: rgba(243, 236, 225, 0.10);
-  border-color: #574a3d;
-  color: #e8ddcd;
+  background-color: rgba(43, 41, 38, 0.06);
+  border-color: #ded7cd;
+  color: #4a463f;
 }
 
 @media (max-width: 576px) {
